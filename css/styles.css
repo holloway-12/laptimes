@@ -186,3 +186,17 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: v
 
 /* toggles sit inside .field, so undo the field-label styling */
 .field label.toggle { display: flex; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; color: var(--text); margin: 0; }
+
+/* photos & maps */
+.art img.photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art-map { background: #e9edf2 !important; }
+.art img.map { width: 100%; height: 100%; object-fit: contain; padding: 4px; display: block; }
+.page-head .art { overflow: hidden; }
+.page-head .art img.photo, .page-head .art img.map { width: 100%; height: 100%; }
+.tile .art { height: 92px; }
+.credit { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+.credit a, .meta a { color: var(--muted); text-decoration: underline; }
+.hero-art { width: 100%; height: 210px; border-radius: 16px; overflow: hidden; background: var(--panel-2); margin-bottom: 14px; display: grid; place-items: center; }
+.hero-art svg { width: 80%; height: 80%; }
+.hero-art img.photo { width: 100%; height: 100%; object-fit: cover; }
+.hero-art img.map { width: 100%; height: 100%; object-fit: contain; padding: 10px; }

@@ -4,12 +4,12 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
   query, where, orderBy, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=4";
+import { firebaseConfig } from "./firebase-config.js?v=5";
 import {
   esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
   ASSISTS, assistLevel, assistChip, assistSummary, toast,
-} from "./util.js?v=4";
-import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=4";
+} from "./util.js?v=5";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=5";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -32,13 +32,50 @@ const S = {
 // ---------- data ----------
 async function loadStatic() {
   const [c, t] = await Promise.all([
-    fetch("data/cars.json?v=4").then((r) => r.json()),
-    fetch("data/tracks.json?v=4").then((r) => r.json()),
+    fetch("data/cars.json?v=5").then((r) => r.json()),
+    fetch("data/tracks.json?v=5").then((r) => r.json()),
   ]);
   S.cars = c.cars; S.classes = c.classes;
   S.cars.forEach((x) => (S.carById[x.id] = x));
   S.tracks = t.tracks;
   S.tracks.forEach((x) => (S.trackById[x.id] = x));
+  // optional extras: photos/maps and real-world references
+  try { S.images = await fetch("data/images.json?v=5").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
+  try { S.refs = (await fetch("data/references.json?v=5").then((r) => r.json())).references || []; } catch { S.refs = []; }
+}
+
+// ---------- art helpers ----------
+function carArt(car, { big = false } = {}) {
+  const img = S.images?.cars?.[car.id];
+  if (!img) return carSvg(car);
+  return `<img src="${esc(img.src)}" alt="${esc(car.name)}" loading="lazy" class="photo" onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.fb))" data-fb="${esc(carSvg(car))}">`;
+}
+function trackArt(t) {
+  const img = S.images?.tracks?.[t.id];
+  if (!img) return trackBadge(t);
+  return `<img src="${esc(img.src)}" alt="${esc(t.name)} layout" loading="lazy" class="map">`;
+}
+function credit(img, what) {
+  if (!img) return "";
+  return `<div class="credit">${what}: <a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.author || "Unknown")}</a> · ${esc(img.license)} · Wikimedia Commons</div>`;
+}
+function refsFor(trackId) { return (S.refs || []).filter((r) => r.trackId === trackId).sort((a, b) => a.timeMs - b.timeMs); }
+
+function refRow(r, laps) {
+  // best player lap to compare: exact car if the reference names one, otherwise same class
+  const pool = laps.filter((l) => !l.guest && l.trackId === r.trackId && (r.carId ? l.carId === r.carId : S.carById[l.carId]?.class === r.class));
+  const best = pool.sort((a, b) => a.timeMs - b.timeMs)[0];
+  const cmp = best ? `<div class="small">${esc(driverName(best))} ${fmtTime(best.timeMs)} <span class="gap-pill ${gapClass(best.timeMs - r.timeMs)}">${fmtGap(best.timeMs - r.timeMs)}</span></div>` : "";
+  const carLink = r.carId ? `<a href="#/car/${r.carId}" class="link" style="font-size:12px">In game: ${esc(S.carById[r.carId].name)}</a>` : (r.class ? `<span class="small">Compares to ${esc(r.class)} laps</span>` : "");
+  return `<div class="row">
+    <div class="pos" style="width:6px"></div>
+    <div class="main">
+      <div class="title">${esc(r.vehicle)} <span class="chip ref">${esc(r.category)}</span></div>
+      <div class="meta">${esc(r.driver || "")}${r.driver ? " · " : ""}${r.year || ""}${r.note ? " · " + esc(r.note) : ""} · <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a></div>
+      <div style="margin-top:3px">${carLink}</div>
+    </div>
+    <div class="right"><div class="time">${fmtTime(r.timeMs)}</div>${cmp}</div>
+  </div>`;
 }
 
 function loadCache() {
@@ -316,7 +353,7 @@ function pageTracks() {
     <div class="grid grid-2">${list.map((t) => {
       const tl = laps.filter((l) => l.trackId === t.id);
       return `<a class="tile" href="#/track/${t.id}">
-        <div class="art">${trackBadge(t)}</div>
+        <div class="art art-map">${trackArt(t)}</div>
         <div class="tname">${esc(t.name)}</div>
         <div class="tmeta">${esc(t.country)}${t.lengthKm ? ` · ${t.lengthKm.toFixed(2)} km` : ""}${t.fictional ? " · fictional" : ""}</div>
         <div class="tmeta">${tl.length ? `${tl.length} lap${tl.length > 1 ? "s" : ""}` : "No laps yet"}</div>
@@ -370,14 +407,18 @@ function pageTrack(id) {
   const lead = rows[0]?.timeMs;
   $app.innerHTML = `
     <a class="back" href="#/tracks">← Tracks</a>
-    <div class="page-head"><div class="art">${trackBadge(t)}</div>
+    <div class="hero-art art-map">${trackArt(t)}</div>
+    <div class="page-head">
       <div><h1 style="margin:0">${esc(t.name)}</h1><div class="sub">${esc(t.country)}${t.lengthKm ? ` · ${t.lengthKm.toFixed(3)} km` : ""}</div></div></div>
     <a class="btn secondary" style="display:block;text-align:center" href="#/add?track=${t.id}">+ Add a lap here</a>
     <h2>Leaderboard</h2>
     ${filterBar(f, { car: true, cls: true })}
     <div class="list">${rows.length ? rows.map((l, i) => lapRow(l, { pos: i + 1, gapTo: lead, showTrack: false })).join("") : `<div class="empty">No laps match.</div>`}</div>
     <h2>Real-world reference</h2>
-    <div class="card small">Real lap records and reference times for this track are coming in a later update.</div>`;
+    ${(() => { const rs = refsFor(t.id); return rs.length
+      ? `<div class="list">${rs.map((r) => refRow(r, liveLaps())).join("")}</div><div class="credit">Real race lap records by class, plus published road-car times. The right column shows your best lap in the same car, or else the same class.</div>`
+      : `<div class="card small">No published reference times for this layout yet.</div>`; })()}
+    ${credit(S.images?.tracks?.[t.id], "Map")}`;
   bindFilters(f, () => pageTrack(id));
   bindLapRows();
 }
@@ -402,7 +443,7 @@ function pageCars() {
     html += `<h2 class="class-head"><span style="color:${color}">${esc(g)}</span><span>${cars.length}</span></h2>
       <div class="grid grid-2">${cars.map((car) => {
         const n = laps.filter((l) => l.carId === car.id).length;
-        return `<a class="tile" href="#/car/${car.id}"><div class="art">${carSvg(car)}</div>
+        return `<a class="tile" href="#/car/${car.id}"><div class="art">${carArt(car)}</div>
           <div class="tname">${esc(car.name)}</div><div class="tmeta">${by === "make" ? `<span style="color:${CLASS_COLORS[car.class]}">${esc(car.class)}</span> · ` : ""}${n ? `${n} lap${n > 1 ? "s" : ""}` : "Not driven yet"}</div></a>`;
       }).join("")}</div>`;
   }
@@ -431,13 +472,17 @@ function pageCar(id) {
   }).join("");
   $app.innerHTML = `
     <a class="back" href="#/cars">← Cars</a>
-    <div class="page-head"><div class="art">${carSvg(car)}</div>
+    <div class="hero-art">${carArt(car)}</div>
+    <div class="page-head">
       <div><h1 style="margin:0;font-size:22px">${esc(car.name)}</h1>
       <div class="sub"><span style="color:${CLASS_COLORS[car.class]};font-weight:700">${esc(car.class)}</span> · ${esc(car.make)}</div></div></div>
     <a class="btn secondary" style="display:block;text-align:center" href="#/add?car=${car.id}">+ Add a lap in this car</a>
     <h2>Best times by track</h2>
     ${filterBar(f, { car: false, cls: false, track: true })}
-    ${sections || `<div class="list"><div class="empty">No laps in this car yet.</div></div>`}`;
+    ${sections || `<div class="list"><div class="empty">No laps in this car yet.</div></div>`}
+    ${(() => { const rs = (S.refs || []).filter((r) => r.carId === car.id).sort((a, b) => a.trackId.localeCompare(b.trackId));
+      return rs.length ? `<h2>Real-world times for this car</h2><div class="list">${rs.map((r) => refRow({ ...r }, liveLaps()).replace('<div class="title">', `<div class="title"><a href="#/track/${r.trackId}">${esc(S.trackById[r.trackId].name)}</a> · `)).join("")}</div>` : ""; })()}
+    ${credit(S.images?.cars?.[car.id], "Photo")}`;
   bindFilters(f, () => pageCar(id));
   bindLapRows();
 }
@@ -480,6 +525,8 @@ function pageLap(id) {
       <div class="small" style="margin-top:8px">${fmtDate(l.date)}</div>
       ${l.note ? `<div style="margin-top:10px;white-space:pre-wrap">${esc(l.note)}</div>` : ""}
     </div>
+    ${(() => { const rs = refsFor(l.trackId).filter((r) => r.carId === l.carId || (!r.carId && r.class === car.class));
+      return rs.length ? `<h2>Real-world reference</h2><div class="list">${rs.slice(0, 3).map((r) => `<div class="row"><div class="pos" style="width:6px"></div><div class="main"><div class="title">${esc(r.vehicle)} <span class="chip ref">${esc(r.category)}</span></div><div class="meta">${esc(r.driver || "")} ${r.year || ""} · <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a></div></div><div class="right"><div class="time">${fmtTime(r.timeMs)}</div><span class="gap-pill ${gapClass(l.timeMs - r.timeMs)}">${fmtGap(l.timeMs - r.timeMs)}</span></div></div>`).join("")}</div>` : ""; })()}
     <h2>This combo</h2>
     <div class="list">${sameCombo.map((x, i) => lapRow(x, { pos: i + 1, gapTo: lead, showTrack: false, showCar: false })).join("")}</div>
     ${mine ? `<div class="spacer"></div><div class="btn-row"><a class="btn secondary" style="text-align:center" href="#/add?edit=${l.id}">Edit</a><button class="btn danger" id="del">Delete</button></div>` : ""}`;
@@ -614,6 +661,8 @@ function pageAccount() {
     <button class="btn secondary" id="csv">Export all laps (CSV)</button>
     <div class="spacer"></div>
     <button class="btn secondary" id="out">Sign out</button>
+    <div class="spacer"></div>
+    <a class="btn secondary" style="display:block;text-align:center" href="#/credits">Photo & data credits</a>
     <p class="small" style="margin-top:20px">Tip: in Safari, tap Share → Add to Home Screen for an app icon.</p>`;
   document.getElementById("saveName").addEventListener("click", async () => {
     const name = document.getElementById("nm").value.trim().slice(0, 24);
@@ -641,6 +690,17 @@ function exportCsv() {
   a.download = `laptimes-${todayStr()}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function pageCredits() {
+  setActiveTab("");
+  const rows = [];
+  for (const c of S.cars) { const i = S.images?.cars?.[c.id]; if (i) rows.push([c.name, i]); }
+  for (const t of S.tracks) { const i = S.images?.tracks?.[t.id]; if (i) rows.push([t.name + " (map)", i]); }
+  const seen = new Set();
+  $app.innerHTML = `<a class="back" href="#/account">← Account</a><h1>Credits</h1>
+    <p class="sub">Car photos and track maps come from Wikimedia Commons under the licenses shown. Real-world lap times come from Wikipedia's lap record tables and its list of Nordschleife lap times; each one links to its source. Car silhouettes are generic drawings.</p>
+    <div class="list">${rows.filter(([, i]) => !seen.has(i.page) && seen.add(i.page)).map(([n, i]) => `<div class="row"><div class="pos" style="width:6px"></div><div class="main"><div class="title">${esc(n)}</div><div class="meta"><a href="${esc(i.page)}" target="_blank" rel="noopener">${esc(i.author || "Unknown")}</a> · ${esc(i.license)}</div></div><div></div></div>`).join("")}</div>`;
 }
 
 function notFound() { $app.innerHTML = `<div class="empty">Not found. <a class="link" href="#/">Go home</a></div>`; }
@@ -675,6 +735,7 @@ function render() {
     case "lap": return pageLap(parts[1]);
     case "add": return pageAdd(params);
     case "account": return pageAccount();
+    case "credits": return pageCredits();
     default: return notFound();
   }
 }
