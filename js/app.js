@@ -4,12 +4,12 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
   query, where, orderBy, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=13";
+import { firebaseConfig } from "./firebase-config.js?v=14";
 import {
   esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
   ASSISTS, assistLevel, assistChip, assistSummary, toast,
-} from "./util.js?v=13";
-import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=13";
+} from "./util.js?v=14";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=14";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -32,16 +32,16 @@ const S = {
 // ---------- data ----------
 async function loadStatic() {
   const [c, t] = await Promise.all([
-    fetch("data/cars.json?v=13").then((r) => r.json()),
-    fetch("data/tracks.json?v=13").then((r) => r.json()),
+    fetch("data/cars.json?v=14").then((r) => r.json()),
+    fetch("data/tracks.json?v=14").then((r) => r.json()),
   ]);
   S.cars = c.cars; S.classes = c.classes;
   S.cars.forEach((x) => (S.carById[x.id] = x));
   S.tracks = t.tracks;
   S.tracks.forEach((x) => (S.trackById[x.id] = x));
   // optional extras: photos/maps and real-world references
-  try { S.images = await fetch("data/images.json?v=13").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
-  try { S.refs = (await fetch("data/references.json?v=13").then((r) => r.json())).references || []; } catch { S.refs = []; }
+  try { S.images = await fetch("data/images.json?v=14").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
+  try { S.refs = (await fetch("data/references.json?v=14").then((r) => r.json())).references || []; } catch { S.refs = []; }
 }
 
 // ---------- art helpers ----------
@@ -794,6 +794,22 @@ function renderUserBtn() {
   if (S.user) { b.style.color = "#0d0f12"; b.style.background = playerColor(S.user.uid); b.style.borderColor = "transparent"; }
   b.onclick = () => (location.hash = "#/account");
 }
+
+// ---------- auto-update ----------
+// GitHub Pages lets phones cache index.html for ~10 minutes. version.json is fetched fresh;
+// if it names a newer build than this one, reload once to pick it up.
+const APP_VERSION = 14;
+async function checkForUpdate() {
+  try {
+    const v = (await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json()).v;
+    if (v > APP_VERSION && sessionStorage.getItem("reloadedFor") !== String(v)) {
+      sessionStorage.setItem("reloadedFor", String(v));
+      location.replace(location.pathname + "?v=" + v + location.hash);
+    }
+  } catch { /* offline: ignore */ }
+}
+checkForUpdate();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
 
 // ---------- boot ----------
 window.addEventListener("hashchange", render);
