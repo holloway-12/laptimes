@@ -4,12 +4,12 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
   query, where, orderBy, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=10";
+import { firebaseConfig } from "./firebase-config.js?v=11";
 import {
   esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
   ASSISTS, assistLevel, assistChip, assistSummary, toast,
-} from "./util.js?v=10";
-import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=10";
+} from "./util.js?v=11";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=11";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -32,16 +32,16 @@ const S = {
 // ---------- data ----------
 async function loadStatic() {
   const [c, t] = await Promise.all([
-    fetch("data/cars.json?v=10").then((r) => r.json()),
-    fetch("data/tracks.json?v=10").then((r) => r.json()),
+    fetch("data/cars.json?v=11").then((r) => r.json()),
+    fetch("data/tracks.json?v=11").then((r) => r.json()),
   ]);
   S.cars = c.cars; S.classes = c.classes;
   S.cars.forEach((x) => (S.carById[x.id] = x));
   S.tracks = t.tracks;
   S.tracks.forEach((x) => (S.trackById[x.id] = x));
   // optional extras: photos/maps and real-world references
-  try { S.images = await fetch("data/images.json?v=10").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
-  try { S.refs = (await fetch("data/references.json?v=10").then((r) => r.json())).references || []; } catch { S.refs = []; }
+  try { S.images = await fetch("data/images.json?v=11").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
+  try { S.refs = (await fetch("data/references.json?v=11").then((r) => r.json())).references || []; } catch { S.refs = []; }
 }
 
 // ---------- art helpers ----------
@@ -583,8 +583,8 @@ function pageAdd(params) {
       <div class="field"><label>Track</label><select id="track">${trackOptions(v.trackId)}</select></div>
       <div class="field"><div class="flex-between" style="margin-bottom:6px"><label style="margin:0">Car</label>${carSortSeg("carSort")}</div><select id="car">${carOptions(v.carId)}</select></div>
       <div class="field"><label>Lap time</label>
-        <input id="time" class="time-input" inputmode="decimal" placeholder="1:23.456" value="${editing ? fmtTime(editing.timeMs) : ""}">
-        <div class="hint" id="timeHint">Type 1:23.456, or just the digits 123456</div></div>
+        <input id="time" class="time-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="00:00.000" value="">
+        <div class="hint" id="timeHint">Just type the digits: 0058233 becomes 00:58.233</div></div>
       <div class="field"><label>Assists</label><div class="toggles">${ASSISTS.map(([k, label]) =>
         `<label class="toggle"><span>${label}</span><input type="checkbox" data-a="${k}" ${v.assists?.[k] ? "checked" : ""}><span class="sw"></span></label>`).join("")}</div>
         <div class="hint">Level: <span id="lvl"></span></div></div>
@@ -610,15 +610,33 @@ function pageAdd(params) {
     $("guestName").style.display = guest ? "" : "none";
     if (guest) $("guestName").focus();
   }));
-  $("time").addEventListener("input", () => {
-    const ms = parseTime($("time").value);
-    $("timeHint").textContent = $("time").value ? (ms ? "= " + fmtTime(ms) : "Not a valid time yet") : "Type 1:23.456, or just the digits 123456";
+  // Digits-only time entry: separators fill in automatically as MM:SS.mmm
+  let digits = "";
+  const HINT = "Just type the digits: 0058233 becomes 00:58.233";
+  const fmtDigits = (d) => [...d].map((c, i) => (i === 2 ? ":" : i === 4 ? "." : "") + c).join("");
+  const showTime = () => {
+    $("time").value = fmtDigits(digits);
+    const el = $("time"); el.setSelectionRange(el.value.length, el.value.length);
+    if (!digits) return ($("timeHint").textContent = HINT);
+    if (digits.length < 7) return ($("timeHint").textContent = `${7 - digits.length} more digit${digits.length === 6 ? "" : "s"}`);
+    const sec = parseInt(digits.slice(2, 4), 10);
+    $("timeHint").textContent = sec >= 60 ? "Seconds must be under 60" : "✓ " + fmtTime(parseTime($("time").value));
+  };
+  if (editing) {
+    const m = Math.floor(editing.timeMs / 60000), sec = Math.floor((editing.timeMs % 60000) / 1000), ms = editing.timeMs % 1000;
+    digits = String(Math.min(m, 99)).padStart(2, "0") + String(sec).padStart(2, "0") + String(ms).padStart(3, "0");
+  }
+  showTime();
+  $("time").addEventListener("beforeinput", (e) => {
+    if (e.inputType && e.inputType.startsWith("delete")) { e.preventDefault(); digits = digits.slice(0, -1); showTime(); }
   });
+  $("time").addEventListener("input", () => { digits = $("time").value.replace(/\D/g, "").slice(0, 7); showTime(); });
+  $("time").addEventListener("focus", () => setTimeout(() => { const el = $("time"); el.setSelectionRange(el.value.length, el.value.length); }, 0));
 
   $("f").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const timeMs = parseTime($("time").value);
-    if (!timeMs) return toast("Enter a valid lap time", true);
+    const timeMs = digits.length === 7 ? parseTime($("time").value) : null;
+    if (!timeMs) return toast("Enter the full time: 7 digits, like 0058233", true);
     if (guest && !$("guestName").value.trim()) return toast("Enter the guest's name", true);
     const data = {
       driverUid: guest ? null : S.user.uid,
