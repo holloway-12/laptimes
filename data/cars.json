@@ -1,0 +1,1268 @@
+{
+ "classes": [
+  "Street",
+  "Tuned",
+  "Supercar",
+  "Track Day",
+  "Cup",
+  "GT4",
+  "GT3",
+  "GT2/GTE",
+  "GT1",
+  "Prototype",
+  "Touring",
+  "Rally",
+  "Drift",
+  "Formula",
+  "Classic Race",
+  "Classic Formula"
+ ],
+ "cars": [
+  {
+   "id": "abarth_500_assetto_corse",
+   "make": "Abarth",
+   "name": "Abarth 500 Assetto Corse",
+   "class": "Cup",
+   "body": "hatch"
+  },
+  {
+   "id": "abarth_500_esseesse",
+   "make": "Abarth",
+   "name": "Abarth 500 EsseEsse",
+   "class": "Street",
+   "body": "hatch"
+  },
+  {
+   "id": "abarth_500_esseesse_step_1",
+   "make": "Abarth",
+   "name": "Abarth 500 EsseEsse Step 1",
+   "class": "Tuned",
+   "body": "hatch"
+  },
+  {
+   "id": "abarth_595_ss",
+   "make": "Abarth",
+   "name": "Abarth 595 SS",
+   "class": "Street",
+   "body": "hatch"
+  },
+  {
+   "id": "abarth_595_ss_step_1",
+   "make": "Abarth",
+   "name": "Abarth 595 SS Step 1",
+   "class": "Tuned",
+   "body": "hatch"
+  },
+  {
+   "id": "abarth_595_ss_step_2",
+   "make": "Abarth",
+   "name": "Abarth 595 SS Step 2",
+   "class": "Tuned",
+   "body": "hatch"
+  },
+  {
+   "id": "alfa_romeo_155_ti_v6",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo 155 TI V6",
+   "class": "Touring",
+   "body": "sedan"
+  },
+  {
+   "id": "alfa_romeo_33_stradale",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo 33 Stradale",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "alfa_romeo_4c",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo 4C",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "alfa_romeo_gta",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo GTA",
+   "class": "Classic Race",
+   "body": "coupe"
+  },
+  {
+   "id": "alfa_romeo_giulia_quadrifoglio",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo Giulia Quadrifoglio",
+   "class": "Street",
+   "body": "sedan"
+  },
+  {
+   "id": "alfa_romeo_mito_qv",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo MiTo QV",
+   "class": "Street",
+   "body": "hatch"
+  },
+  {
+   "id": "alfa_romeo_giulietta_qv",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo Giulietta QV",
+   "class": "Street",
+   "body": "hatch"
+  },
+  {
+   "id": "alfa_romeo_giulietta_qv_launch_edition_2014",
+   "make": "Alfa Romeo",
+   "name": "Alfa Romeo Giulietta QV Launch Edition 2014",
+   "class": "Street",
+   "body": "hatch"
+  },
+  {
+   "id": "audi_r18_e_tron_quattro_2014",
+   "make": "Audi",
+   "name": "Audi R18 e-tron quattro 2014",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "audi_r8_lms_2016",
+   "make": "Audi",
+   "name": "Audi R8 LMS 2016",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "audi_r8_lms_ultra",
+   "make": "Audi",
+   "name": "Audi R8 LMS Ultra",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "audi_r8_v10_plus",
+   "make": "Audi",
+   "name": "Audi R8 V10 Plus",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "audi_s1",
+   "make": "Audi",
+   "name": "Audi S1",
+   "class": "Street",
+   "body": "hatch"
+  },
+  {
+   "id": "audi_sport_quattro",
+   "make": "Audi",
+   "name": "Audi Sport quattro",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "audi_sport_quattro_s1_e2",
+   "make": "Audi",
+   "name": "Audi Sport quattro S1 E2",
+   "class": "Rally",
+   "body": "coupe"
+  },
+  {
+   "id": "audi_sport_quattro_step_1",
+   "make": "Audi",
+   "name": "Audi Sport quattro Step 1",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "audi_tt_cup",
+   "make": "Audi",
+   "name": "Audi TT Cup",
+   "class": "Cup",
+   "body": "coupe"
+  },
+  {
+   "id": "audi_tt_rs_vln",
+   "make": "Audi",
+   "name": "Audi TT RS VLN",
+   "class": "Touring",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_1_series_m_coupe",
+   "make": "BMW",
+   "name": "BMW 1 Series M Coupe",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_1_series_m_coupe_stage_3",
+   "make": "BMW",
+   "name": "BMW 1 Series M Coupe Stage 3",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m235i_racing",
+   "make": "BMW",
+   "name": "BMW M235i Racing",
+   "class": "Cup",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e30",
+   "make": "BMW",
+   "name": "BMW M3 E30",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e30_drift",
+   "make": "BMW",
+   "name": "BMW M3 E30 Drift",
+   "class": "Drift",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e30_gr_a_92",
+   "make": "BMW",
+   "name": "BMW M3 E30 Gr.A 92",
+   "class": "Touring",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e30_group_a",
+   "make": "BMW",
+   "name": "BMW M3 E30 Group A",
+   "class": "Touring",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e30_step_1",
+   "make": "BMW",
+   "name": "BMW M3 E30 Step 1",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e92",
+   "make": "BMW",
+   "name": "BMW M3 E92",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e92_step_1",
+   "make": "BMW",
+   "name": "BMW M3 E92 Step 1",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_e92_drift",
+   "make": "BMW",
+   "name": "BMW M3 E92 Drift",
+   "class": "Drift",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m3_gt2",
+   "make": "BMW",
+   "name": "BMW M3 GT2",
+   "class": "GT2/GTE",
+   "body": "gt"
+  },
+  {
+   "id": "bmw_m4_coupe",
+   "make": "BMW",
+   "name": "BMW M4 Coupe",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_m4_coupe_akrapovic_edition",
+   "make": "BMW",
+   "name": "BMW M4 Coupe Akrapovic Edition",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "bmw_z4_e89_35is",
+   "make": "BMW",
+   "name": "BMW Z4 E89 35is",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "bmw_z4_e89_drift",
+   "make": "BMW",
+   "name": "BMW Z4 E89 Drift",
+   "class": "Drift",
+   "body": "roadster"
+  },
+  {
+   "id": "bmw_z4_e89_step_1",
+   "make": "BMW",
+   "name": "BMW Z4 E89 Step 1",
+   "class": "Tuned",
+   "body": "roadster"
+  },
+  {
+   "id": "bmw_z4_gt3",
+   "make": "BMW",
+   "name": "BMW Z4 GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "chevrolet_corvette_c7_stingray",
+   "make": "Chevrolet",
+   "name": "Chevrolet Corvette C7 Stingray",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "chevrolet_corvette_c7r",
+   "make": "Chevrolet",
+   "name": "Chevrolet Corvette C7R",
+   "class": "GT2/GTE",
+   "body": "gt"
+  },
+  {
+   "id": "ferrari_250_gto",
+   "make": "Ferrari",
+   "name": "Ferrari 250 GTO",
+   "class": "Classic Race",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_312_67",
+   "make": "Ferrari",
+   "name": "Ferrari 312/67",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "ferrari_312t",
+   "make": "Ferrari",
+   "name": "Ferrari 312T",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "ferrari_330_p4",
+   "make": "Ferrari",
+   "name": "Ferrari 330 P4",
+   "class": "Classic Race",
+   "body": "proto"
+  },
+  {
+   "id": "ferrari_458_gt2",
+   "make": "Ferrari",
+   "name": "Ferrari 458 GT2",
+   "class": "GT2/GTE",
+   "body": "gt"
+  },
+  {
+   "id": "ferrari_458_italia",
+   "make": "Ferrari",
+   "name": "Ferrari 458 Italia",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_458_italia_stage_3",
+   "make": "Ferrari",
+   "name": "Ferrari 458 Italia Stage 3",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_488_gt3",
+   "make": "Ferrari",
+   "name": "Ferrari 488 GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "ferrari_488_gtb",
+   "make": "Ferrari",
+   "name": "Ferrari 488 GTB",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_599xx_evo",
+   "make": "Ferrari",
+   "name": "Ferrari 599XX Evo",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "ferrari_812_superfast",
+   "make": "Ferrari",
+   "name": "Ferrari 812 Superfast",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_f138",
+   "make": "Ferrari",
+   "name": "Ferrari F138",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "ferrari_f2004",
+   "make": "Ferrari",
+   "name": "Ferrari F2004",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "ferrari_f40",
+   "make": "Ferrari",
+   "name": "Ferrari F40",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_f40_stage_3",
+   "make": "Ferrari",
+   "name": "Ferrari F40 Stage 3",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_fxx_k",
+   "make": "Ferrari",
+   "name": "Ferrari FXX K",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "ferrari_gto",
+   "make": "Ferrari",
+   "name": "Ferrari GTO",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_laferrari",
+   "make": "Ferrari",
+   "name": "Ferrari LaFerrari",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ferrari_sf15_t",
+   "make": "Ferrari",
+   "name": "Ferrari SF15-T",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "ferrari_sf70h",
+   "make": "Ferrari",
+   "name": "Ferrari SF70H",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "ford_escort_rs1600",
+   "make": "Ford",
+   "name": "Ford Escort RS1600",
+   "class": "Classic Race",
+   "body": "sedan"
+  },
+  {
+   "id": "ford_gt40",
+   "make": "Ford",
+   "name": "Ford GT40",
+   "class": "Classic Race",
+   "body": "proto"
+  },
+  {
+   "id": "ford_mustang_2015",
+   "make": "Ford",
+   "name": "Ford Mustang 2015",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "ktm_x_bow_r",
+   "make": "KTM",
+   "name": "KTM X-Bow R",
+   "class": "Track Day",
+   "body": "roadster"
+  },
+  {
+   "id": "lamborghini_aventador_sv",
+   "make": "Lamborghini",
+   "name": "Lamborghini Aventador SV",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_countach",
+   "make": "Lamborghini",
+   "name": "Lamborghini Countach",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_countach_s1",
+   "make": "Lamborghini",
+   "name": "Lamborghini Countach S1",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_gallardo_superleggera",
+   "make": "Lamborghini",
+   "name": "Lamborghini Gallardo Superleggera",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_gallardo_superleggera_step_3",
+   "make": "Lamborghini",
+   "name": "Lamborghini Gallardo Superleggera Step 3",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_huracan_gt3",
+   "make": "Lamborghini",
+   "name": "Lamborghini Huracan GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "lamborghini_huracan_performante",
+   "make": "Lamborghini",
+   "name": "Lamborghini Huracan Performante",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_huracan_super_trofeo",
+   "make": "Lamborghini",
+   "name": "Lamborghini Huracan Super Trofeo",
+   "class": "Cup",
+   "body": "gt"
+  },
+  {
+   "id": "lamborghini_miura",
+   "make": "Lamborghini",
+   "name": "Lamborghini Miura",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "lamborghini_sesto_elemento",
+   "make": "Lamborghini",
+   "name": "Lamborghini Sesto Elemento",
+   "class": "Track Day",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_2_eleven",
+   "make": "Lotus",
+   "name": "Lotus 2-Eleven",
+   "class": "Track Day",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_2_eleven_gt4",
+   "make": "Lotus",
+   "name": "Lotus 2-Eleven GT4",
+   "class": "GT4",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_3_eleven",
+   "make": "Lotus",
+   "name": "Lotus 3-Eleven",
+   "class": "Track Day",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_elise_sc",
+   "make": "Lotus",
+   "name": "Lotus Elise SC",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_elise_sc_step_1",
+   "make": "Lotus",
+   "name": "Lotus Elise SC Step 1",
+   "class": "Tuned",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_elise_sc_step_2",
+   "make": "Lotus",
+   "name": "Lotus Elise SC Step 2",
+   "class": "Tuned",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_evora_gtc",
+   "make": "Lotus",
+   "name": "Lotus Evora GTC",
+   "class": "Cup",
+   "body": "gt"
+  },
+  {
+   "id": "lotus_evora_gte",
+   "make": "Lotus",
+   "name": "Lotus Evora GTE",
+   "class": "GT2/GTE",
+   "body": "gt"
+  },
+  {
+   "id": "lotus_evora_gte_carbon",
+   "make": "Lotus",
+   "name": "Lotus Evora GTE Carbon",
+   "class": "GT2/GTE",
+   "body": "gt"
+  },
+  {
+   "id": "lotus_evora_gx",
+   "make": "Lotus",
+   "name": "Lotus Evora GX",
+   "class": "Cup",
+   "body": "gt"
+  },
+  {
+   "id": "lotus_evora_s",
+   "make": "Lotus",
+   "name": "Lotus Evora S",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_evora_s_stage_2",
+   "make": "Lotus",
+   "name": "Lotus Evora S Stage 2",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_exige_240r",
+   "make": "Lotus",
+   "name": "Lotus Exige 240R",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_exige_240r_stage_3",
+   "make": "Lotus",
+   "name": "Lotus Exige 240R Stage 3",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_exige_s",
+   "make": "Lotus",
+   "name": "Lotus Exige S",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_exige_s_roadster",
+   "make": "Lotus",
+   "name": "Lotus Exige S Roadster",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "lotus_exige_scura",
+   "make": "Lotus",
+   "name": "Lotus Exige Scura",
+   "class": "Track Day",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_exige_v6_cup",
+   "make": "Lotus",
+   "name": "Lotus Exige V6 Cup",
+   "class": "Cup",
+   "body": "coupe"
+  },
+  {
+   "id": "lotus_exos_t125",
+   "make": "Lotus",
+   "name": "Lotus Exos T125",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "lotus_exos_t125_stage_1",
+   "make": "Lotus",
+   "name": "Lotus Exos T125 Stage 1",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "lotus_type_25",
+   "make": "Lotus",
+   "name": "Lotus Type 25",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "lotus_type_49",
+   "make": "Lotus",
+   "name": "Lotus Type 49",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "lotus_type_72d",
+   "make": "Lotus",
+   "name": "Lotus Type 72D",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "lotus_type_98t",
+   "make": "Lotus",
+   "name": "Lotus Type 98T",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "maserati_250f_12_cylinder",
+   "make": "Maserati",
+   "name": "Maserati 250F 12 cylinder",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "maserati_250f_6_cylinder",
+   "make": "Maserati",
+   "name": "Maserati 250F 6 cylinder",
+   "class": "Classic Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "maserati_alfieri",
+   "make": "Maserati",
+   "name": "Maserati Alfieri",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "maserati_granturismo_mc_gt4",
+   "make": "Maserati",
+   "name": "Maserati GranTurismo MC GT4",
+   "class": "GT4",
+   "body": "gt"
+  },
+  {
+   "id": "maserati_levante_s",
+   "make": "Maserati",
+   "name": "Maserati Levante S",
+   "class": "Street",
+   "body": "suv"
+  },
+  {
+   "id": "maserati_mc12_gt1",
+   "make": "Maserati",
+   "name": "Maserati MC12 GT1",
+   "class": "GT1",
+   "body": "gt"
+  },
+  {
+   "id": "maserati_quattroporte_gts",
+   "make": "Maserati",
+   "name": "Maserati Quattroporte GTS",
+   "class": "Street",
+   "body": "sedan"
+  },
+  {
+   "id": "mazda_787b",
+   "make": "Mazda",
+   "name": "Mazda 787B",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "mazda_mx_5_cup",
+   "make": "Mazda",
+   "name": "Mazda MX-5 Cup",
+   "class": "Cup",
+   "body": "roadster"
+  },
+  {
+   "id": "mazda_mx_5_nd",
+   "make": "Mazda",
+   "name": "Mazda MX-5 ND",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "mazda_mx_5_miata_na",
+   "make": "Mazda",
+   "name": "Mazda MX-5 Miata NA",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "mazda_rx_7_spirit_r",
+   "make": "Mazda",
+   "name": "Mazda RX-7 Spirit R",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "mazda_rx_7_tuned",
+   "make": "Mazda",
+   "name": "Mazda RX-7 Tuned",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "mclaren_570s",
+   "make": "McLaren",
+   "name": "McLaren 570S",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "mclaren_650s_gt3",
+   "make": "McLaren",
+   "name": "McLaren 650S GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "mclaren_f1_gtr",
+   "make": "McLaren",
+   "name": "McLaren F1 GTR",
+   "class": "GT1",
+   "body": "gt"
+  },
+  {
+   "id": "mclaren_mp4_12c",
+   "make": "McLaren",
+   "name": "McLaren MP4-12C",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "mclaren_mp4_12c_gt3",
+   "make": "McLaren",
+   "name": "McLaren MP4-12C GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "mclaren_p1",
+   "make": "McLaren",
+   "name": "McLaren P1",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "mclaren_p1_gtr",
+   "make": "McLaren",
+   "name": "McLaren P1 GTR",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "mercedes_benz_sls_amg",
+   "make": "Mercedes-Benz",
+   "name": "Mercedes-Benz SLS AMG",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "mercedes_benz_sls_amg_gt3",
+   "make": "Mercedes-Benz",
+   "name": "Mercedes-Benz SLS AMG GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "mercedes_benz_190e_evo_ii",
+   "make": "Mercedes-Benz",
+   "name": "Mercedes-Benz 190E Evo II",
+   "class": "Street",
+   "body": "sedan"
+  },
+  {
+   "id": "mercedes_benz_amg_gt3",
+   "make": "Mercedes-Benz",
+   "name": "Mercedes-Benz AMG GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "mercedes_benz_c9_1989_lm",
+   "make": "Mercedes-Benz",
+   "name": "Mercedes-Benz C9 1989 LM",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "nissan_370z_nismo",
+   "make": "Nissan",
+   "name": "Nissan 370Z NISMO",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "nissan_gt_r_nismo_gt3",
+   "make": "Nissan",
+   "name": "Nissan GT-R NISMO GT3",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "nissan_gt_r_nismo",
+   "make": "Nissan",
+   "name": "Nissan GT-R NISMO",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "nissan_skyline_gt_r_v_spec_r34",
+   "make": "Nissan",
+   "name": "Nissan Skyline GT-R V-Spec R34",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "pagani_huayra",
+   "make": "Pagani",
+   "name": "Pagani Huayra",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "pagani_huayra_bc",
+   "make": "Pagani",
+   "name": "Pagani Huayra BC",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "pagani_zonda_r",
+   "make": "Pagani",
+   "name": "Pagani Zonda R",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_718_boxster_s",
+   "make": "Porsche",
+   "name": "Porsche 718 Boxster S",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "porsche_718_boxster_s_pdk",
+   "make": "Porsche",
+   "name": "Porsche 718 Boxster S PDK",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "porsche_718_cayman_s",
+   "make": "Porsche",
+   "name": "Porsche 718 Cayman S",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_718_rs_60_spyder",
+   "make": "Porsche",
+   "name": "Porsche 718 RS 60 Spyder",
+   "class": "Classic Race",
+   "body": "roadster"
+  },
+  {
+   "id": "porsche_908_lh",
+   "make": "Porsche",
+   "name": "Porsche 908 LH",
+   "class": "Classic Race",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_911_carrera_rsr_3_0",
+   "make": "Porsche",
+   "name": "Porsche 911 Carrera RSR 3.0",
+   "class": "Classic Race",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_911_carrera_s",
+   "make": "Porsche",
+   "name": "Porsche 911 Carrera S",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_911_gt1_98",
+   "make": "Porsche",
+   "name": "Porsche 911 GT1-98",
+   "class": "GT1",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_911_gt3_cup_2017",
+   "make": "Porsche",
+   "name": "Porsche 911 GT3 Cup 2017",
+   "class": "Cup",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_911_gt3_r_2016",
+   "make": "Porsche",
+   "name": "Porsche 911 GT3 R 2016",
+   "class": "GT3",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_911_gt3_rs",
+   "make": "Porsche",
+   "name": "Porsche 911 GT3 RS",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_911_r",
+   "make": "Porsche",
+   "name": "Porsche 911 R",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_911_rsr_2017",
+   "make": "Porsche",
+   "name": "Porsche 911 RSR 2017",
+   "class": "GT2/GTE",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_911_turbo_s",
+   "make": "Porsche",
+   "name": "Porsche 911 Turbo S",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_917_k",
+   "make": "Porsche",
+   "name": "Porsche 917 K",
+   "class": "Classic Race",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_917_30_spyder",
+   "make": "Porsche",
+   "name": "Porsche 917/30 Spyder",
+   "class": "Classic Race",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_918_spyder",
+   "make": "Porsche",
+   "name": "Porsche 918 Spyder",
+   "class": "Supercar",
+   "body": "roadster"
+  },
+  {
+   "id": "porsche_919_hybrid_2015",
+   "make": "Porsche",
+   "name": "Porsche 919 Hybrid 2015",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_919_hybrid_2016",
+   "make": "Porsche",
+   "name": "Porsche 919 Hybrid 2016",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_935_78_moby_dick",
+   "make": "Porsche",
+   "name": "Porsche 935/78 Moby Dick",
+   "class": "Classic Race",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_962c_long_tail",
+   "make": "Porsche",
+   "name": "Porsche 962C Long Tail",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_962c_short_tail",
+   "make": "Porsche",
+   "name": "Porsche 962C Short Tail",
+   "class": "Prototype",
+   "body": "proto"
+  },
+  {
+   "id": "porsche_cayenne_turbo_s",
+   "make": "Porsche",
+   "name": "Porsche Cayenne Turbo S",
+   "class": "Street",
+   "body": "suv"
+  },
+  {
+   "id": "porsche_cayman_gt4",
+   "make": "Porsche",
+   "name": "Porsche Cayman GT4",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "porsche_cayman_gt4_clubsport",
+   "make": "Porsche",
+   "name": "Porsche Cayman GT4 Clubsport",
+   "class": "GT4",
+   "body": "gt"
+  },
+  {
+   "id": "porsche_macan_turbo",
+   "make": "Porsche",
+   "name": "Porsche Macan Turbo",
+   "class": "Street",
+   "body": "suv"
+  },
+  {
+   "id": "porsche_panamera_turbo",
+   "make": "Porsche",
+   "name": "Porsche Panamera Turbo",
+   "class": "Street",
+   "body": "sedan"
+  },
+  {
+   "id": "praga_r1",
+   "make": "Praga",
+   "name": "Praga R1",
+   "class": "Track Day",
+   "body": "proto"
+  },
+  {
+   "id": "ruf_ctr_yellowbird",
+   "make": "RUF",
+   "name": "RUF CTR Yellowbird",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ruf_rt_12r",
+   "make": "RUF",
+   "name": "RUF RT 12R",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "ruf_rt_12r_awd",
+   "make": "RUF",
+   "name": "RUF RT 12R AWD",
+   "class": "Supercar",
+   "body": "coupe"
+  },
+  {
+   "id": "scuderia_glickenhaus_p4_5_competizione",
+   "make": "Scuderia Glickenhaus",
+   "name": "Scuderia Glickenhaus P4/5 Competizione",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "scuderia_glickenhaus_scg_003",
+   "make": "Scuderia Glickenhaus",
+   "name": "Scuderia Glickenhaus SCG 003",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "shelby_cobra_427_s_c",
+   "make": "Shelby",
+   "name": "Shelby Cobra 427 S/C",
+   "class": "Street",
+   "body": "roadster"
+  },
+  {
+   "id": "tatuus_fa01",
+   "make": "Tatuus",
+   "name": "Tatuus FA01",
+   "class": "Formula",
+   "body": "openwheel"
+  },
+  {
+   "id": "toyota_ae86",
+   "make": "Toyota",
+   "name": "Toyota AE86",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_ae86_drift",
+   "make": "Toyota",
+   "name": "Toyota AE86 Drift",
+   "class": "Drift",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_ae86_tuned",
+   "make": "Toyota",
+   "name": "Toyota AE86 Tuned",
+   "class": "Tuned",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_celica_st185",
+   "make": "Toyota",
+   "name": "Toyota Celica ST185",
+   "class": "Rally",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_gt86",
+   "make": "Toyota",
+   "name": "Toyota GT86",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_supra_mk_iv",
+   "make": "Toyota",
+   "name": "Toyota Supra MK IV",
+   "class": "Street",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_supra_mk_iv_drift",
+   "make": "Toyota",
+   "name": "Toyota Supra MK IV Drift",
+   "class": "Drift",
+   "body": "coupe"
+  },
+  {
+   "id": "toyota_supra_time_attack",
+   "make": "Toyota",
+   "name": "Toyota Supra Time Attack",
+   "class": "Track Day",
+   "body": "gt"
+  },
+  {
+   "id": "toyota_ts040_hybrid",
+   "make": "Toyota",
+   "name": "Toyota TS040 Hybrid",
+   "class": "Prototype",
+   "body": "proto"
+  }
+ ]
+}

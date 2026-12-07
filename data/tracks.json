@@ -1,0 +1,374 @@
+{
+ "tracks": [
+  {
+   "id": "spa",
+   "venue": "Spa-Francorchamps",
+   "layout": "",
+   "name": "Spa-Francorchamps",
+   "country": "Belgium",
+   "lengthKm": 7.004,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nurburgring_gp",
+   "venue": "N\u00fcrburgring",
+   "layout": "GP",
+   "name": "N\u00fcrburgring GP",
+   "country": "Germany",
+   "lengthKm": 5.148,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nurburgring_gp_gt",
+   "venue": "N\u00fcrburgring",
+   "layout": "GP (GT)",
+   "name": "N\u00fcrburgring GP (GT)",
+   "country": "Germany",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nurburgring_sprint",
+   "venue": "N\u00fcrburgring",
+   "layout": "Sprint",
+   "name": "N\u00fcrburgring Sprint",
+   "country": "Germany",
+   "lengthKm": 3.629,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nurburgring_sprint_gt",
+   "venue": "N\u00fcrburgring",
+   "layout": "Sprint (GT)",
+   "name": "N\u00fcrburgring Sprint (GT)",
+   "country": "Germany",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nordschleife",
+   "venue": "Nordschleife",
+   "layout": "",
+   "name": "Nordschleife",
+   "country": "Germany",
+   "lengthKm": 20.832,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nordschleife_endurance",
+   "venue": "Nordschleife",
+   "layout": "Endurance",
+   "name": "Nordschleife Endurance",
+   "country": "Germany",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "nordschleife_tourist",
+   "venue": "Nordschleife",
+   "layout": "Touristenfahrten",
+   "name": "Nordschleife Touristenfahrten",
+   "country": "Germany",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "mugello",
+   "venue": "Mugello",
+   "layout": "",
+   "name": "Mugello",
+   "country": "Italy",
+   "lengthKm": 5.245,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "magione",
+   "venue": "Magione",
+   "layout": "",
+   "name": "Magione",
+   "country": "Italy",
+   "lengthKm": 2.507,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "imola",
+   "venue": "Imola",
+   "layout": "",
+   "name": "Imola",
+   "country": "Italy",
+   "lengthKm": 4.909,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "monza",
+   "venue": "Monza",
+   "layout": "GP",
+   "name": "Monza GP",
+   "country": "Italy",
+   "lengthKm": 5.793,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "monza_1966_full",
+   "venue": "Monza 1966",
+   "layout": "Full Course",
+   "name": "Monza 1966 Full Course",
+   "country": "Italy",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "monza_1966_road",
+   "venue": "Monza 1966",
+   "layout": "Road Course",
+   "name": "Monza 1966 Road Course",
+   "country": "Italy",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "monza_1966_junior",
+   "venue": "Monza 1966",
+   "layout": "Junior",
+   "name": "Monza 1966 Junior",
+   "country": "Italy",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "vallelunga",
+   "venue": "Vallelunga",
+   "layout": "GP",
+   "name": "Vallelunga GP",
+   "country": "Italy",
+   "lengthKm": 4.085,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "vallelunga_classic",
+   "venue": "Vallelunga",
+   "layout": "Classic",
+   "name": "Vallelunga Classic",
+   "country": "Italy",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "vallelunga_club",
+   "venue": "Vallelunga",
+   "layout": "Club",
+   "name": "Vallelunga Club",
+   "country": "Italy",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "trento_bondone",
+   "venue": "Trento-Bondone",
+   "layout": "Hill Climb",
+   "name": "Trento-Bondone Hill Climb",
+   "country": "Italy",
+   "lengthKm": null,
+   "fictional": false,
+   "hillclimb": true
+  },
+  {
+   "id": "zandvoort",
+   "venue": "Zandvoort",
+   "layout": "",
+   "name": "Zandvoort",
+   "country": "Netherlands",
+   "lengthKm": 4.307,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "red_bull_ring",
+   "venue": "Red Bull Ring",
+   "layout": "GP",
+   "name": "Red Bull Ring GP",
+   "country": "Austria",
+   "lengthKm": 4.318,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "red_bull_ring_national",
+   "venue": "Red Bull Ring",
+   "layout": "National",
+   "name": "Red Bull Ring National",
+   "country": "Austria",
+   "lengthKm": 2.336,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "barcelona",
+   "venue": "Barcelona",
+   "layout": "GP",
+   "name": "Barcelona GP",
+   "country": "Spain",
+   "lengthKm": 4.655,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "barcelona_moto",
+   "venue": "Barcelona",
+   "layout": "Moto",
+   "name": "Barcelona Moto",
+   "country": "Spain",
+   "lengthKm": 4.727,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "brands_hatch",
+   "venue": "Brands Hatch",
+   "layout": "GP",
+   "name": "Brands Hatch GP",
+   "country": "United Kingdom",
+   "lengthKm": 3.908,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "brands_hatch_indy",
+   "venue": "Brands Hatch",
+   "layout": "Indy",
+   "name": "Brands Hatch Indy",
+   "country": "United Kingdom",
+   "lengthKm": 1.929,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "silverstone",
+   "venue": "Silverstone",
+   "layout": "GP",
+   "name": "Silverstone GP",
+   "country": "United Kingdom",
+   "lengthKm": 5.891,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "silverstone_international",
+   "venue": "Silverstone",
+   "layout": "International",
+   "name": "Silverstone International",
+   "country": "United Kingdom",
+   "lengthKm": 2.978,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "silverstone_national",
+   "venue": "Silverstone",
+   "layout": "National",
+   "name": "Silverstone National",
+   "country": "United Kingdom",
+   "lengthKm": 2.639,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "silverstone_1967",
+   "venue": "Silverstone",
+   "layout": "1967",
+   "name": "Silverstone 1967",
+   "country": "United Kingdom",
+   "lengthKm": 4.711,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "laguna_seca",
+   "venue": "Laguna Seca",
+   "layout": "",
+   "name": "Laguna Seca",
+   "country": "United States",
+   "lengthKm": 3.602,
+   "fictional": false,
+   "hillclimb": false
+  },
+  {
+   "id": "black_cat_county",
+   "venue": "Black Cat County",
+   "layout": "",
+   "name": "Black Cat County",
+   "country": "United States",
+   "lengthKm": null,
+   "fictional": true,
+   "hillclimb": false
+  },
+  {
+   "id": "black_cat_county_long",
+   "venue": "Black Cat County",
+   "layout": "Long",
+   "name": "Black Cat County Long",
+   "country": "United States",
+   "lengthKm": null,
+   "fictional": true,
+   "hillclimb": false
+  },
+  {
+   "id": "black_cat_county_short",
+   "venue": "Black Cat County",
+   "layout": "Short",
+   "name": "Black Cat County Short",
+   "country": "United States",
+   "lengthKm": null,
+   "fictional": true,
+   "hillclimb": false
+  },
+  {
+   "id": "highlands",
+   "venue": "Highlands",
+   "layout": "",
+   "name": "Highlands",
+   "country": "United Kingdom",
+   "lengthKm": null,
+   "fictional": true,
+   "hillclimb": false
+  },
+  {
+   "id": "highlands_long",
+   "venue": "Highlands",
+   "layout": "Long",
+   "name": "Highlands Long",
+   "country": "United Kingdom",
+   "lengthKm": null,
+   "fictional": true,
+   "hillclimb": false
+  },
+  {
+   "id": "highlands_short",
+   "venue": "Highlands",
+   "layout": "Short",
+   "name": "Highlands Short",
+   "country": "United Kingdom",
+   "lengthKm": null,
+   "fictional": true,
+   "hillclimb": false
+  }
+ ]
+}

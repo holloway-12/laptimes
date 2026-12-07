@@ -1,0 +1,29 @@
+// Template of the Firestore security rules. The real rules (with the two allowed
+// email addresses filled in) live only in the Firebase console, not in this public repo.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['PLAYER_1_EMAIL', 'PLAYER_2_EMAIL'];
+    }
+    match /players/{uid} {
+      allow read: if allowed();
+      allow create, update: if allowed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24;
+    }
+    match /laps/{lapId} {
+      allow read: if allowed();
+      allow create: if allowed()
+        && request.resource.data.addedBy == request.auth.uid
+        && request.resource.data.timeMs is int && request.resource.data.timeMs > 0
+        && (request.resource.data.guest == true || request.resource.data.driverUid == request.auth.uid);
+      allow update: if allowed()
+        && resource.data.addedBy == request.auth.uid
+        && request.resource.data.addedBy == request.auth.uid;
+      allow delete: if false; // laps are soft-deleted so other devices sync the change
+    }
+  }
+}

@@ -1,0 +1,701 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
+  query, where, orderBy, serverTimestamp, Timestamp,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+import {
+  esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
+  ASSISTS, assistLevel, assistChip, assistSummary, toast,
+} from "./util.js";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js";
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+const $app = document.getElementById("app");
+const CACHE_KEY = "laptimes_cache_v1";
+const PREFS_KEY = "laptimes_prefs_v1";
+
+const S = {
+  user: null,
+  cars: [], carById: {}, classes: [],
+  tracks: [], trackById: {},
+  players: {},          // uid -> { name }
+  laps: new Map(),      // id -> lap
+  lastSync: 0,
+  syncing: false,
+};
+
+// ---------- data ----------
+async function loadStatic() {
+  const [c, t] = await Promise.all([
+    fetch("data/cars.json").then((r) => r.json()),
+    fetch("data/tracks.json").then((r) => r.json()),
+  ]);
+  S.cars = c.cars; S.classes = c.classes;
+  S.cars.forEach((x) => (S.carById[x.id] = x));
+  S.tracks = t.tracks;
+  S.tracks.forEach((x) => (S.trackById[x.id] = x));
+}
+
+function loadCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (!c || c.uid !== S.user?.uid) return;
+    S.lastSync = c.lastSync || 0;
+    S.players = c.players || {};
+    (c.laps || []).forEach((l) => S.laps.set(l.id, l));
+  } catch { /* ignore */ }
+}
+
+function saveCache() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      uid: S.user?.uid, lastSync: S.lastSync, players: S.players, laps: [...S.laps.values()],
+    }));
+  } catch { /* storage full or blocked */ }
+}
+
+const tsMs = (v) => (v && typeof v.toMillis === "function" ? v.toMillis() : typeof v === "number" ? v : 0);
+
+function normLap(id, d) {
+  return {
+    id,
+    driverUid: d.driverUid || null,
+    guest: !!d.guest,
+    guestName: d.guestName || "",
+    trackId: d.trackId,
+    carId: d.carId,
+    timeMs: d.timeMs,
+    assists: d.assists || {},
+    date: d.date,
+    note: d.note || "",
+    addedBy: d.addedBy,
+    createdAt: tsMs(d.createdAt) || Date.now(),
+    updatedAt: tsMs(d.updatedAt) || Date.now(),
+    deleted: !!d.deleted,
+  };
+}
+
+// Incremental sync: only laps changed since the last sync are read, which keeps reads tiny.
+async function sync(showToast = false) {
+  if (S.syncing || !S.user) return;
+  S.syncing = true;
+  document.getElementById("refreshBtn").classList.add("spin");
+  try {
+    const since = Math.max(0, S.lastSync - 120000);
+    const q = query(collection(db, "laps"), where("updatedAt", ">", Timestamp.fromMillis(since)), orderBy("updatedAt"));
+    const [snap, psnap] = await Promise.all([getDocs(q), getDocs(collection(db, "players"))]);
+    let changed = 0;
+    snap.forEach((d) => {
+      const lap = normLap(d.id, d.data());
+      S.laps.set(d.id, lap);
+      if (lap.updatedAt > S.lastSync) S.lastSync = lap.updatedAt;
+      changed++;
+    });
+    psnap.forEach((d) => (S.players[d.id] = { name: d.data().name || "Driver" }));
+    saveCache();
+    if (showToast) toast(changed ? `Updated · ${changed} change${changed > 1 ? "s" : ""}` : "Up to date");
+    render();
+  } catch (e) {
+    console.error(e);
+    if (e.code === "permission-denied") toast("No access — this account isn't on the list", true);
+    else toast("Couldn't refresh: " + (e.message || e), true);
+  } finally {
+    S.syncing = false;
+    document.getElementById("refreshBtn").classList.remove("spin");
+  }
+}
+
+const liveLaps = () => [...S.laps.values()].filter((l) => !l.deleted && S.carById[l.carId] && S.trackById[l.trackId]);
+
+function driverKey(l) { return l.guest ? "guest:" + (l.guestName || "Guest").toLowerCase() : l.driverUid; }
+function driverName(l) { return l.guest ? (l.guestName || "Guest") : (S.players[l.driverUid]?.name || "Driver"); }
+function playerUids() { return Object.keys(S.players).sort((a, b) => (S.players[a].name || "").localeCompare(S.players[b].name || "")); }
+
+// best lap per driver from a list
+function bestPerDriver(laps) {
+  const m = new Map();
+  for (const l of laps) {
+    const k = driverKey(l);
+    const cur = m.get(k);
+    if (!cur || l.timeMs < cur.timeMs) m.set(k, l);
+  }
+  return [...m.values()].sort((a, b) => a.timeMs - b.timeMs);
+}
+
+// ---------- prefs ----------
+function prefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch { return {}; } }
+function setPrefs(p) { localStorage.setItem(PREFS_KEY, JSON.stringify({ ...prefs(), ...p })); }
+
+// ---------- weekly combo ----------
+const EPOCH_MONDAY = new Date(2024, 0, 1); // a Monday
+function weekIndex(monday) { return Math.round((monday - EPOCH_MONDAY) / (7 * 864e5)); }
+
+function weeklyCombo(monday = mondayOf()) {
+  const idx = weekIndex(monday);
+  const rnd = mulberry32(idx * 7919 + 1337);
+  const cars = S.cars.filter((c) => c.class !== "Drift");
+  const tracks = S.tracks.filter((t) => !t.hillclimb);
+  const car = cars[Math.floor(rnd() * cars.length)];
+  const track = tracks[Math.floor(rnd() * tracks.length)];
+  return { car, track, monday, sunday: addDays(monday, 6) };
+}
+
+function weeklyStandings(combo) {
+  const from = todayStr(combo.monday), to = todayStr(combo.sunday);
+  const laps = liveLaps().filter((l) => !l.guest && l.trackId === combo.track.id && l.carId === combo.car.id && l.date >= from && l.date <= to);
+  return bestPerDriver(laps);
+}
+
+// ---------- head to head ----------
+function headToHead() {
+  const byCombo = new Map();
+  for (const l of liveLaps()) {
+    if (l.guest) continue;
+    const k = l.trackId + "|" + l.carId;
+    if (!byCombo.has(k)) byCombo.set(k, []);
+    byCombo.get(k).push(l);
+  }
+  const wins = {}; let contested = 0;
+  for (const laps of byCombo.values()) {
+    const best = bestPerDriver(laps);
+    if (best.length < 2) continue;
+    contested++;
+    wins[best[0].driverUid] = (wins[best[0].driverUid] || 0) + 1;
+  }
+  return { wins, contested, combos: byCombo.size };
+}
+
+// ---------- UI pieces ----------
+function lapRow(l, { pos, gapTo, showTrack = true, showCar = true, clickable = true } = {}) {
+  const car = S.carById[l.carId], tr = S.trackById[l.trackId];
+  const bits = [];
+  if (showCar) bits.push(esc(car.name));
+  if (showTrack) bits.push(esc(tr.name));
+  bits.push(fmtDate(l.date));
+  const gap = gapTo != null && l.timeMs !== gapTo ? `<div><span class="gap-pill ${gapClass(l.timeMs - gapTo)}">${fmtGap(l.timeMs - gapTo)}</span></div>` : "";
+  const posHtml = pos != null ? `<div class="pos ${pos === 1 ? "p1" : ""}">${pos}</div>` : `<div class="pos" style="width:6px"></div>`;
+  return `<div class="row ${clickable ? "clickable" : ""}" ${clickable ? `data-lap="${l.id}"` : ""}>
+    ${posHtml}
+    <div class="main">
+      <div class="title">${esc(driverName(l))} ${l.guest ? '<span class="chip guest">Guest</span>' : ""} ${assistChip(l.assists)}</div>
+      <div class="meta">${bits.join(" · ")}</div>
+    </div>
+    <div class="right"><div class="time">${fmtTime(l.timeMs)}</div>${gap}</div>
+  </div>`;
+}
+
+function bindLapRows(root = $app) {
+  root.querySelectorAll("[data-lap]").forEach((el) => el.addEventListener("click", () => (location.hash = "#/lap/" + el.dataset.lap)));
+}
+
+function carOptions(selected, { any = false } = {}) {
+  let html = any ? `<option value="">All cars</option>` : "";
+  for (const cls of S.classes) {
+    const cars = S.cars.filter((c) => c.class === cls);
+    if (!cars.length) continue;
+    html += `<optgroup label="${esc(cls)}">` + cars.map((c) => `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${esc(c.name)}</option>`).join("") + `</optgroup>`;
+  }
+  return html;
+}
+
+function trackOptions(selected, { any = false } = {}) {
+  let html = any ? `<option value="">All tracks</option>` : "";
+  const venues = [...new Set(S.tracks.map((t) => t.venue))];
+  for (const v of venues) {
+    html += `<optgroup label="${esc(v)}">` + S.tracks.filter((t) => t.venue === v)
+      .map((t) => `<option value="${t.id}" ${t.id === selected ? "selected" : ""}>${esc(t.name)}</option>`).join("") + `</optgroup>`;
+  }
+  return html;
+}
+
+function classOptions(selected) {
+  return `<option value="">All classes</option>` + S.classes.map((c) => `<option ${c === selected ? "selected" : ""}>${esc(c)}</option>`).join("");
+}
+
+const PERIODS = [["", "All time"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"], ["365", "Last year"]];
+function periodOptions(sel) { return PERIODS.map(([v, l]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${l}</option>`).join(""); }
+function inPeriod(l, days) { return !days || l.date >= todayStr(addDays(new Date(), -Number(days))); }
+
+function setActiveTab(name) {
+  document.querySelectorAll(".tabbar a").forEach((a) => a.classList.toggle("active", a.dataset.tab === name));
+}
+
+// ---------- pages ----------
+function pageHome() {
+  setActiveTab("home");
+  const combo = weeklyCombo();
+  const standings = weeklyStandings(combo);
+  const uids = playerUids();
+  const now = new Date();
+  const msLeft = addDays(combo.monday, 7) - now;
+  const dLeft = Math.floor(msLeft / 864e5), hLeft = Math.floor((msLeft % 864e5) / 36e5);
+
+  const pair = [...uids, "_p1", "_p2"].slice(0, 2);
+  const sides = pair.map((uid) => {
+    const lap = standings.find((l) => l.driverUid === uid);
+    return { uid, name: S.players[uid]?.name || "Waiting for driver", lap };
+  });
+  const best = standings[0];
+  const sideHtml = (s) => `<div class="side ${best && s.lap && s.lap.id === best.id ? "lead" : ""}">
+      <div class="name">${esc(s.name)}</div>
+      <div class="t">${s.lap ? fmtTime(s.lap.timeMs) : "—"}</div>
+      ${s.lap && best && s.lap.id !== best.id ? `<span class="gap-pill gap-pos">${fmtGap(s.lap.timeMs - best.timeMs)}</span>` : s.lap ? `<span class="gap-pill gap-neg">Leading</span>` : `<span class="small">No lap yet</span>`}
+    </div>`;
+
+  const last = weeklyCombo(addDays(combo.monday, -7));
+  const lastSt = weeklyStandings(last);
+  const lastWinner = lastSt[0];
+
+  const h2h = headToHead();
+  const a = sides[0], b = sides[1];
+  const wa = h2h.wins[a.uid] || 0, wb = h2h.wins[b.uid] || 0;
+
+  const laps = liveLaps();
+  const recent = [...laps].sort((x, y) => y.createdAt - x.createdAt).slice(0, 10);
+
+  $app.innerHTML = `
+    <div class="hero">
+      <div class="eyebrow">Weekly combo · ${fmtDate(todayStr(combo.monday))} – ${fmtDate(todayStr(combo.sunday))}</div>
+      <h3><a href="#/track/${combo.track.id}">${esc(combo.track.name)}</a></h3>
+      <div class="combo-car"><a href="#/car/${combo.car.id}">${esc(combo.car.name)}</a> · <span style="color:${CLASS_COLORS[combo.car.class]}">${esc(combo.car.class)}</span></div>
+      <div class="countdown">New combo in ${dLeft}d ${hLeft}h · fastest lap by Sunday night wins</div>
+      <div class="duel">${sideHtml(a)}<div class="vs">VS</div>${sideHtml(b)}</div>
+      <div class="spacer"></div>
+      <a class="btn" style="display:block;text-align:center;position:relative;z-index:1" href="#/add?track=${combo.track.id}&car=${combo.car.id}">Log a weekly lap</a>
+    </div>
+
+    <h2>Head to head</h2>
+    <div class="card">
+      <div class="flex-between"><div><div class="small">${esc(a.name)}</div><div class="mono" style="font-size:28px;font-weight:800">${wa}</div></div>
+      <div class="small" style="text-align:center">combos owned<br>${h2h.contested} contested</div>
+      <div class="right-align"><div class="small">${esc(b.name)}</div><div class="mono" style="font-size:28px;font-weight:800">${wb}</div></div></div>
+      <div class="h2h-bar"><span style="flex:${wa || 0.0001}"></span><span style="flex:${wb || 0.0001}"></span></div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="stats">
+      <div class="stat"><div class="v">${laps.length}</div><div class="l">Laps</div></div>
+      <div class="stat"><div class="v">${new Set(laps.map((l) => l.trackId)).size}</div><div class="l">Tracks</div></div>
+      <div class="stat"><div class="v">${new Set(laps.map((l) => l.carId)).size}</div><div class="l">Cars</div></div>
+    </div>
+
+    <h2>Last week</h2>
+    <div class="card">
+      <div class="small">${esc(last.track.name)} · ${esc(last.car.name)}</div>
+      ${lastWinner ? `<div class="flex-between" style="margin-top:6px"><div style="font-weight:800;font-size:18px">🏆 ${esc(driverName(lastWinner))}</div><div class="time" style="font-size:18px;font-weight:700">${fmtTime(lastWinner.timeMs)}</div></div>`
+        : `<div class="sub" style="margin-top:6px">Nobody set a time.</div>`}
+    </div>
+
+    <h2>Recent laps</h2>
+    <div class="list">${recent.length ? recent.map((l) => lapRow(l)).join("") : `<div class="empty">No laps yet. Tap <b>Add lap</b> to log your first one.</div>`}</div>
+    ${recent.length ? `<div class="spacer"></div><a class="link" href="#/laps">All laps →</a>` : ""}
+  `;
+  bindLapRows();
+}
+
+function pageTracks() {
+  setActiveTab("tracks");
+  const laps = liveLaps();
+  const q = (pageTracks.q || "").toLowerCase();
+  const list = S.tracks.filter((t) => !q || t.name.toLowerCase().includes(q) || t.country.toLowerCase().includes(q));
+  $app.innerHTML = `
+    <h1>Tracks</h1>
+    <input class="search" id="q" placeholder="Search tracks" value="${esc(pageTracks.q || "")}">
+    <div class="grid grid-2">${list.map((t) => {
+      const tl = laps.filter((l) => l.trackId === t.id);
+      return `<a class="tile" href="#/track/${t.id}">
+        <div class="art">${trackBadge(t)}</div>
+        <div class="tname">${esc(t.name)}</div>
+        <div class="tmeta">${esc(t.country)}${t.lengthKm ? ` · ${t.lengthKm.toFixed(2)} km` : ""}${t.fictional ? " · fictional" : ""}</div>
+        <div class="tmeta">${tl.length ? `${tl.length} lap${tl.length > 1 ? "s" : ""}` : "No laps yet"}</div>
+      </a>`;
+    }).join("")}</div>`;
+  const qi = document.getElementById("q");
+  qi.addEventListener("input", () => { pageTracks.q = qi.value; const pos = qi.selectionStart; pageTracks(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+function filterBar(f, { car = true, cls = true, track = false } = {}) {
+  return `<div class="filters">
+    ${cls ? `<select data-f="cls">${classOptions(f.cls)}</select>` : ""}
+    ${car ? `<select data-f="car">${carOptions(f.car, { any: true })}</select>` : ""}
+    ${track ? `<select data-f="track">${trackOptions(f.track, { any: true })}</select>` : ""}
+    <select data-f="assist"><option value="">All assists</option>${["Pro", "Some", "Full"].map((x) => `<option ${f.assist === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <select data-f="period">${periodOptions(f.period || "")}</select>
+    <select data-f="guests"><option value="1" ${f.guests !== "0" ? "selected" : ""}>Guests shown</option><option value="0" ${f.guests === "0" ? "selected" : ""}>Guests hidden</option></select>
+    <select data-f="mode"><option value="best" ${f.mode !== "all" ? "selected" : ""}>Best per driver</option><option value="all" ${f.mode === "all" ? "selected" : ""}>Every lap</option></select>
+  </div>`;
+}
+
+function bindFilters(f, rerender) {
+  $app.querySelectorAll("[data-f]").forEach((el) => el.addEventListener("change", () => { f[el.dataset.f] = el.value; rerender(); }));
+}
+
+function applyFilters(laps, f) {
+  return laps.filter((l) =>
+    (!f.cls || S.carById[l.carId].class === f.cls) &&
+    (!f.car || l.carId === f.car) &&
+    (!f.track || l.trackId === f.track) &&
+    (!f.assist || assistLevel(l.assists) === f.assist) &&
+    inPeriod(l, f.period) &&
+    (f.guests === "0" ? !l.guest : true));
+}
+
+const trackFilters = {};
+function pageTrack(id) {
+  setActiveTab("tracks");
+  const t = S.trackById[id];
+  if (!t) return notFound();
+  const f = (trackFilters[id] ||= { guests: "1", mode: "best" });
+  let laps = applyFilters(liveLaps().filter((l) => l.trackId === id), f);
+  // best per driver per car keeps different cars visible on a track leaderboard
+  let rows;
+  if (f.mode === "all") rows = laps.sort((a, b) => a.timeMs - b.timeMs);
+  else {
+    const m = new Map();
+    for (const l of laps) { const k = driverKey(l) + "|" + l.carId; const c = m.get(k); if (!c || l.timeMs < c.timeMs) m.set(k, l); }
+    rows = [...m.values()].sort((a, b) => a.timeMs - b.timeMs);
+  }
+  const lead = rows[0]?.timeMs;
+  $app.innerHTML = `
+    <a class="back" href="#/tracks">← Tracks</a>
+    <div class="page-head"><div class="art">${trackBadge(t)}</div>
+      <div><h1 style="margin:0">${esc(t.name)}</h1><div class="sub">${esc(t.country)}${t.lengthKm ? ` · ${t.lengthKm.toFixed(3)} km` : ""}</div></div></div>
+    <a class="btn secondary" style="display:block;text-align:center" href="#/add?track=${t.id}">+ Add a lap here</a>
+    <h2>Leaderboard</h2>
+    ${filterBar(f, { car: true, cls: true })}
+    <div class="list">${rows.length ? rows.map((l, i) => lapRow(l, { pos: i + 1, gapTo: lead, showTrack: false })).join("") : `<div class="empty">No laps match.</div>`}</div>
+    <h2>Real-world reference</h2>
+    <div class="card small">Real lap records and reference times for this track are coming in a later update.</div>`;
+  bindFilters(f, () => pageTrack(id));
+  bindLapRows();
+}
+
+function pageCars() {
+  setActiveTab("cars");
+  const laps = liveLaps();
+  const p = pageCars;
+  const q = (p.q || "").toLowerCase();
+  const cls = p.cls || "";
+  let html = `<h1>Cars</h1>
+    <input class="search" id="q" placeholder="Search ${S.cars.length} cars" value="${esc(p.q || "")}">
+    <div class="filters"><select id="cls">${classOptions(cls)}</select>
+      <select id="driven"><option value="">All cars</option><option value="1" ${p.driven === "1" ? "selected" : ""}>Driven only</option></select></div>`;
+  for (const c of S.classes) {
+    if (cls && c !== cls) continue;
+    let cars = S.cars.filter((x) => x.class === c && (!q || x.name.toLowerCase().includes(q)));
+    if (p.driven === "1") cars = cars.filter((x) => laps.some((l) => l.carId === x.id));
+    if (!cars.length) continue;
+    html += `<h2 class="class-head"><span style="color:${CLASS_COLORS[c]}">${esc(c)}</span><span>${cars.length}</span></h2>
+      <div class="grid grid-2">${cars.map((car) => {
+        const n = laps.filter((l) => l.carId === car.id).length;
+        return `<a class="tile" href="#/car/${car.id}"><div class="art">${carSvg(car)}</div>
+          <div class="tname">${esc(car.name)}</div><div class="tmeta">${n ? `${n} lap${n > 1 ? "s" : ""}` : "Not driven yet"}</div></a>`;
+      }).join("")}</div>`;
+  }
+  $app.innerHTML = html;
+  const qi = document.getElementById("q");
+  qi.addEventListener("input", () => { p.q = qi.value; const pos = qi.selectionStart; pageCars(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); });
+  document.getElementById("cls").addEventListener("change", (e) => { p.cls = e.target.value; pageCars(); });
+  document.getElementById("driven").addEventListener("change", (e) => { p.driven = e.target.value; pageCars(); });
+}
+
+const carFilters = {};
+function pageCar(id) {
+  setActiveTab("cars");
+  const car = S.carById[id];
+  if (!car) return notFound();
+  const f = (carFilters[id] ||= { guests: "1", mode: "best" });
+  const laps = applyFilters(liveLaps().filter((l) => l.carId === id), f);
+  const byTrack = new Map();
+  for (const l of laps) { if (!byTrack.has(l.trackId)) byTrack.set(l.trackId, []); byTrack.get(l.trackId).push(l); }
+  const sections = S.tracks.filter((t) => byTrack.has(t.id)).map((t) => {
+    const rows = f.mode === "all" ? byTrack.get(t.id).sort((a, b) => a.timeMs - b.timeMs) : bestPerDriver(byTrack.get(t.id));
+    const lead = rows[0].timeMs;
+    return `<h2><a href="#/track/${t.id}">${esc(t.name)} →</a></h2>
+      <div class="list">${rows.map((l, i) => lapRow(l, { pos: i + 1, gapTo: lead, showTrack: false, showCar: false })).join("")}</div>`;
+  }).join("");
+  $app.innerHTML = `
+    <a class="back" href="#/cars">← Cars</a>
+    <div class="page-head"><div class="art">${carSvg(car)}</div>
+      <div><h1 style="margin:0;font-size:22px">${esc(car.name)}</h1>
+      <div class="sub"><span style="color:${CLASS_COLORS[car.class]};font-weight:700">${esc(car.class)}</span> · ${esc(car.make)}</div></div></div>
+    <a class="btn secondary" style="display:block;text-align:center" href="#/add?car=${car.id}">+ Add a lap in this car</a>
+    <h2>Best times by track</h2>
+    ${filterBar(f, { car: false, cls: false, track: true })}
+    ${sections || `<div class="list"><div class="empty">No laps in this car yet.</div></div>`}`;
+  bindFilters(f, () => pageCar(id));
+  bindLapRows();
+}
+
+const lapsFilters = { guests: "1", mode: "all" };
+function pageLaps() {
+  setActiveTab("laps");
+  const f = lapsFilters;
+  let laps = applyFilters(liveLaps(), f);
+  if (f.driver) laps = laps.filter((l) => driverKey(l) === f.driver || (f.driver === "guests" && l.guest));
+  laps.sort((a, b) => (b.date.localeCompare(a.date)) || (b.createdAt - a.createdAt));
+  $app.innerHTML = `<h1>All laps</h1>
+    <div class="filters">
+      <select id="drv"><option value="">All drivers</option>${playerUids().map((u) => `<option value="${u}" ${f.driver === u ? "selected" : ""}>${esc(S.players[u].name)}</option>`).join("")}<option value="guests" ${f.driver === "guests" ? "selected" : ""}>Guests</option></select>
+    </div>
+    ${filterBar(f, { car: true, cls: true, track: true }).replace(/<select data-f="mode">[\s\S]*?<\/select>/, "")}
+    <div class="small" style="margin-bottom:8px">${laps.length} lap${laps.length === 1 ? "" : "s"}</div>
+    <div class="list">${laps.length ? laps.slice(0, 300).map((l) => lapRow(l)).join("") : `<div class="empty">No laps match.</div>`}</div>`;
+  document.getElementById("drv").addEventListener("change", (e) => { f.driver = e.target.value; pageLaps(); });
+  bindFilters(f, pageLaps);
+  bindLapRows();
+}
+
+function pageLap(id) {
+  const l = S.laps.get(id);
+  if (!l || l.deleted) return notFound();
+  const car = S.carById[l.carId], t = S.trackById[l.trackId];
+  const mine = l.addedBy === S.user.uid;
+  const sameCombo = bestPerDriver(liveLaps().filter((x) => x.trackId === l.trackId && x.carId === l.carId));
+  const lead = sameCombo[0]?.timeMs;
+  $app.innerHTML = `
+    <a class="back" href="javascript:history.back()">← Back</a>
+    <div class="card">
+      <div class="eyebrow">${esc(driverName(l))}${l.guest ? " · guest" : ""}</div>
+      <div class="time" style="font-size:40px;font-weight:800;margin:6px 0">${fmtTime(l.timeMs)}</div>
+      <div><a href="#/track/${t.id}" class="link">${esc(t.name)}</a></div>
+      <div style="margin-top:4px"><a href="#/car/${car.id}">${esc(car.name)}</a> · <span style="color:${CLASS_COLORS[car.class]}">${esc(car.class)}</span></div>
+      <div class="spacer"></div>
+      <div>${assistChip(l.assists)} <span class="small">${esc(assistSummary(l.assists))}</span></div>
+      <div class="small" style="margin-top:8px">${fmtDate(l.date)}</div>
+      ${l.note ? `<div style="margin-top:10px;white-space:pre-wrap">${esc(l.note)}</div>` : ""}
+    </div>
+    <h2>This combo</h2>
+    <div class="list">${sameCombo.map((x, i) => lapRow(x, { pos: i + 1, gapTo: lead, showTrack: false, showCar: false })).join("")}</div>
+    ${mine ? `<div class="spacer"></div><div class="btn-row"><a class="btn secondary" style="text-align:center" href="#/add?edit=${l.id}">Edit</a><button class="btn danger" id="del">Delete</button></div>` : ""}`;
+  bindLapRows();
+  if (mine) document.getElementById("del").addEventListener("click", async () => {
+    if (!confirm("Delete this lap?")) return;
+    try {
+      await updateDoc(doc(db, "laps", l.id), { deleted: true, updatedAt: serverTimestamp() });
+      S.laps.set(l.id, { ...l, deleted: true });
+      saveCache();
+      toast("Lap deleted");
+      location.hash = "#/laps";
+    } catch (e) { toast("Couldn't delete: " + e.message, true); }
+  });
+}
+
+function pageAdd(params) {
+  setActiveTab("add");
+  const editing = params.get("edit") ? S.laps.get(params.get("edit")) : null;
+  if (params.get("edit") && (!editing || editing.addedBy !== S.user.uid)) return notFound();
+  const p = prefs();
+  const v = editing || {
+    trackId: params.get("track") || p.trackId || S.tracks[0].id,
+    carId: params.get("car") || p.carId || S.cars[0].id,
+    assists: p.assists || { abs: true, tc: true, autoClutch: true },
+    date: todayStr(),
+    guest: false, guestName: p.guestName || "", note: "",
+  };
+  let guest = !!v.guest;
+  $app.innerHTML = `
+    <h1>${editing ? "Edit lap" : "Add lap"}</h1>
+    <form class="form" id="f" autocomplete="off">
+      <div class="field"><label>Driver</label>
+        <div class="driver-pick"><button type="button" data-g="0" class="${guest ? "" : "on"}">${esc(S.players[S.user.uid]?.name || "Me")}</button><button type="button" data-g="1" class="${guest ? "on" : ""}">Guest</button></div>
+        <input id="guestName" placeholder="Guest's name" value="${esc(v.guestName)}" style="margin-top:8px;${guest ? "" : "display:none"}">
+      </div>
+      <div class="field"><label>Track</label><select id="track">${trackOptions(v.trackId)}</select></div>
+      <div class="field"><label>Car</label><select id="car">${carOptions(v.carId)}</select></div>
+      <div class="field"><label>Lap time</label>
+        <input id="time" class="time-input" inputmode="decimal" placeholder="1:23.456" value="${editing ? fmtTime(editing.timeMs) : ""}">
+        <div class="hint" id="timeHint">Type 1:23.456, or just the digits 123456</div></div>
+      <div class="field"><label>Assists</label><div class="toggles">${ASSISTS.map(([k, label]) =>
+        `<label class="toggle"><span>${label}</span><input type="checkbox" data-a="${k}" ${v.assists?.[k] ? "checked" : ""}><span class="sw"></span></label>`).join("")}</div>
+        <div class="hint">Level: <span id="lvl"></span></div></div>
+      <div class="field"><label>Date</label><input type="date" id="date" value="${v.date}" max="${todayStr()}"></div>
+      <div class="field"><label>Notes (optional)</label><textarea id="note" placeholder="Setup changes, tyres, anything worth remembering">${esc(v.note)}</textarea></div>
+      <button class="btn" id="save" type="submit">${editing ? "Save changes" : "Save lap"}</button>
+    </form>`;
+
+  const $ = (id) => document.getElementById(id);
+  const assists = () => Object.fromEntries(ASSISTS.map(([k]) => [k, $app.querySelector(`[data-a="${k}"]`).checked]));
+  const showLvl = () => { $("lvl").innerHTML = assistChip(assists()); };
+  showLvl();
+  $app.querySelectorAll("[data-a]").forEach((el) => el.addEventListener("change", showLvl));
+  $app.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => {
+    guest = b.dataset.g === "1";
+    $app.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b));
+    $("guestName").style.display = guest ? "" : "none";
+    if (guest) $("guestName").focus();
+  }));
+  $("time").addEventListener("input", () => {
+    const ms = parseTime($("time").value);
+    $("timeHint").textContent = $("time").value ? (ms ? "= " + fmtTime(ms) : "Not a valid time yet") : "Type 1:23.456, or just the digits 123456";
+  });
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const timeMs = parseTime($("time").value);
+    if (!timeMs) return toast("Enter a valid lap time", true);
+    if (guest && !$("guestName").value.trim()) return toast("Enter the guest's name", true);
+    const data = {
+      driverUid: guest ? null : S.user.uid,
+      guest,
+      guestName: guest ? $("guestName").value.trim().slice(0, 40) : "",
+      trackId: $("track").value,
+      carId: $("car").value,
+      timeMs,
+      assists: assists(),
+      date: $("date").value || todayStr(),
+      note: $("note").value.trim().slice(0, 500),
+      addedBy: S.user.uid,
+      deleted: false,
+      updatedAt: serverTimestamp(),
+    };
+    $("save").disabled = true;
+    try {
+      let id;
+      if (editing) {
+        await updateDoc(doc(db, "laps", editing.id), data);
+        id = editing.id;
+      } else {
+        data.createdAt = serverTimestamp();
+        const ref = await addDoc(collection(db, "laps"), data);
+        id = ref.id;
+      }
+      const now = Date.now();
+      S.laps.set(id, normLap(id, { ...data, createdAt: editing?.createdAt || now, updatedAt: now }));
+      saveCache();
+      setPrefs({ trackId: data.trackId, carId: data.carId, assists: data.assists, guestName: guest ? data.guestName : prefs().guestName });
+      toast(editing ? "Lap updated" : `Saved ${fmtTime(timeMs)}`);
+      location.hash = "#/lap/" + id;
+    } catch (err) {
+      console.error(err);
+      toast(err.code === "permission-denied" ? "Not allowed — check the security rules" : "Couldn't save: " + err.message, true);
+      $("save").disabled = false;
+    }
+  });
+}
+
+function pageAccount() {
+  setActiveTab("");
+  const me = S.players[S.user.uid];
+  $app.innerHTML = `
+    <h1>Account</h1>
+    <div class="card">
+      <div class="small">Signed in as</div><div style="font-weight:700">${esc(S.user.email)}</div>
+      <div class="spacer"></div>
+      <div class="field"><label>Name shown on leaderboards</label><input id="nm" value="${esc(me?.name || "")}" maxlength="24"></div>
+      <div class="spacer"></div><button class="btn" id="saveName">Save name</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn secondary" id="csv">Export all laps (CSV)</button>
+    <div class="spacer"></div>
+    <button class="btn secondary" id="out">Sign out</button>
+    <p class="small" style="margin-top:20px">Tip: in Safari, tap Share → Add to Home Screen for an app icon.</p>`;
+  document.getElementById("saveName").addEventListener("click", async () => {
+    const name = document.getElementById("nm").value.trim().slice(0, 24);
+    if (!name) return;
+    try {
+      await setDoc(doc(db, "players", S.user.uid), { name }, { merge: true });
+      S.players[S.user.uid] = { name };
+      saveCache(); renderUserBtn(); toast("Name saved");
+    } catch (e) { toast("Couldn't save: " + e.message, true); }
+  });
+  document.getElementById("csv").addEventListener("click", exportCsv);
+  document.getElementById("out").addEventListener("click", () => signOut(auth));
+}
+
+function exportCsv() {
+  const head = ["date", "driver", "guest", "track", "car", "class", "time", "time_ms", "assist_level", ...ASSISTS.map(([k]) => k), "note"];
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = liveLaps().sort((a, b) => a.date.localeCompare(b.date)).map((l) => {
+    const c = S.carById[l.carId], t = S.trackById[l.trackId];
+    return [l.date, driverName(l), l.guest ? "yes" : "no", t.name, c.name, c.class, fmtTime(l.timeMs), l.timeMs, assistLevel(l.assists), ...ASSISTS.map(([k]) => (l.assists[k] ? 1 : 0)), l.note].map(q).join(",");
+  });
+  const blob = new Blob([head.join(",") + "\n" + rows.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `laptimes-${todayStr()}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function notFound() { $app.innerHTML = `<div class="empty">Not found. <a class="link" href="#/">Go home</a></div>`; }
+
+function pageSignIn(msg) {
+  document.querySelector(".tabbar").style.display = "none";
+  $app.innerHTML = `<div class="signin"><div class="flag"></div><h1>AC Lap Times</h1>
+    <p>Assetto Corsa lap battles. Sign in with Google to continue.</p>
+    <button class="btn" id="go">Sign in with Google</button>
+    ${msg ? `<p style="color:var(--red);margin-top:16px">${esc(msg)}</p>` : ""}</div>`;
+  document.getElementById("go").addEventListener("click", async () => {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (e) { if (e.code !== "auth/popup-closed-by-user") pageSignIn("Sign-in failed: " + (e.message || e.code)); }
+  });
+}
+
+// ---------- router ----------
+function render() {
+  if (!S.user) return;
+  const raw = location.hash.replace(/^#/, "") || "/";
+  const [path, qs] = raw.split("?");
+  const params = new URLSearchParams(qs || "");
+  const parts = path.split("/").filter(Boolean);
+  window.scrollTo(0, 0);
+  switch (parts[0]) {
+    case undefined: return pageHome();
+    case "tracks": return pageTracks();
+    case "track": return pageTrack(parts[1]);
+    case "cars": return pageCars();
+    case "car": return pageCar(parts[1]);
+    case "laps": return pageLaps();
+    case "lap": return pageLap(parts[1]);
+    case "add": return pageAdd(params);
+    case "account": return pageAccount();
+    default: return notFound();
+  }
+}
+
+function renderUserBtn() {
+  const b = document.getElementById("userBtn");
+  const name = S.players[S.user?.uid]?.name || S.user?.displayName || "";
+  b.textContent = name ? name[0].toUpperCase() : "?";
+  b.onclick = () => (location.hash = "#/account");
+}
+
+// ---------- boot ----------
+window.addEventListener("hashchange", render);
+document.getElementById("refreshBtn").addEventListener("click", () => sync(true));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.user) sync(); });
+
+await loadStatic();
+
+onAuthStateChanged(auth, async (user) => {
+  S.user = user;
+  S.laps = new Map(); S.players = {}; S.lastSync = 0;
+  if (!user) return pageSignIn();
+  document.querySelector(".tabbar").style.display = "";
+  loadCache();
+  renderUserBtn();
+  render();
+  // make sure this player has a name on file
+  try {
+    const ref = doc(db, "players", user.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      const name = (user.displayName || user.email || "Driver").split(" ")[0].slice(0, 24);
+      await setDoc(ref, { name });
+      S.players[user.uid] = { name };
+    }
+  } catch (e) {
+    if (e.code === "permission-denied") {
+      await signOut(auth);
+      return pageSignIn(`${user.email} isn't allowed to use this site.`);
+    }
+  }
+  renderUserBtn();
+  sync();
+});
