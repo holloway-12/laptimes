@@ -193,14 +193,21 @@ function bindLapRows(root = $app) {
   root.querySelectorAll("[data-lap]").forEach((el) => el.addEventListener("click", () => (location.hash = "#/lap/" + el.dataset.lap)));
 }
 
-function carOptions(selected, { any = false } = {}) {
+function carOptions(selected, { any = false, by = prefs().carSort || "class" } = {}) {
   let html = any ? `<option value="">All cars</option>` : "";
-  for (const cls of S.classes) {
-    const cars = S.cars.filter((c) => c.class === cls);
+  const groups = by === "make" ? [...new Set(S.cars.map((c) => c.make))].sort((a, b) => a.localeCompare(b)) : S.classes;
+  for (const g of groups) {
+    const cars = S.cars.filter((c) => (by === "make" ? c.make : c.class) === g)
+      .sort((a, b) => (by === "make" ? a.name.localeCompare(b.name) : 0));
     if (!cars.length) continue;
-    html += `<optgroup label="${esc(cls)}">` + cars.map((c) => `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${esc(c.name)}</option>`).join("") + `</optgroup>`;
+    html += `<optgroup label="${esc(g)}">` + cars.map((c) => `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${esc(c.name)}${by === "make" ? ` (${esc(c.class)})` : ""}</option>`).join("") + `</optgroup>`;
   }
   return html;
+}
+
+function carSortSeg(id) {
+  const by = prefs().carSort || "class";
+  return `<div class="seg" id="${id}"><button type="button" data-by="class" class="${by === "class" ? "on" : ""}">By class</button><button type="button" data-by="make" class="${by === "make" ? "on" : ""}">By make</button></div>`;
 }
 
 function trackOptions(selected, { any = false } = {}) {
@@ -381,20 +388,22 @@ function pageCars() {
   const p = pageCars;
   const q = (p.q || "").toLowerCase();
   const cls = p.cls || "";
+  const by = prefs().carSort || "class";
   let html = `<h1>Cars</h1>
     <input class="search" id="q" placeholder="Search ${S.cars.length} cars" value="${esc(p.q || "")}">
-    <div class="filters"><select id="cls">${classOptions(cls)}</select>
+    <div class="filters">${carSortSeg("carSort")}<select id="cls">${classOptions(cls)}</select>
       <select id="driven"><option value="">All cars</option><option value="1" ${p.driven === "1" ? "selected" : ""}>Driven only</option></select></div>`;
-  for (const c of S.classes) {
-    if (cls && c !== cls) continue;
-    let cars = S.cars.filter((x) => x.class === c && (!q || x.name.toLowerCase().includes(q)));
+  const groups = by === "make" ? [...new Set(S.cars.map((c) => c.make))].sort((a, b) => a.localeCompare(b)) : S.classes;
+  for (const g of groups) {
+    let cars = S.cars.filter((x) => (by === "make" ? x.make : x.class) === g && (!cls || x.class === cls) && (!q || x.name.toLowerCase().includes(q)));
     if (p.driven === "1") cars = cars.filter((x) => laps.some((l) => l.carId === x.id));
     if (!cars.length) continue;
-    html += `<h2 class="class-head"><span style="color:${CLASS_COLORS[c]}">${esc(c)}</span><span>${cars.length}</span></h2>
+    const color = by === "make" ? "var(--text)" : CLASS_COLORS[g];
+    html += `<h2 class="class-head"><span style="color:${color}">${esc(g)}</span><span>${cars.length}</span></h2>
       <div class="grid grid-2">${cars.map((car) => {
         const n = laps.filter((l) => l.carId === car.id).length;
         return `<a class="tile" href="#/car/${car.id}"><div class="art">${carSvg(car)}</div>
-          <div class="tname">${esc(car.name)}</div><div class="tmeta">${n ? `${n} lap${n > 1 ? "s" : ""}` : "Not driven yet"}</div></a>`;
+          <div class="tname">${esc(car.name)}</div><div class="tmeta">${by === "make" ? `<span style="color:${CLASS_COLORS[car.class]}">${esc(car.class)}</span> · ` : ""}${n ? `${n} lap${n > 1 ? "s" : ""}` : "Not driven yet"}</div></a>`;
       }).join("")}</div>`;
   }
   $app.innerHTML = html;
@@ -402,6 +411,7 @@ function pageCars() {
   qi.addEventListener("input", () => { p.q = qi.value; const pos = qi.selectionStart; pageCars(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); });
   document.getElementById("cls").addEventListener("change", (e) => { p.cls = e.target.value; pageCars(); });
   document.getElementById("driven").addEventListener("change", (e) => { p.driven = e.target.value; pageCars(); });
+  document.getElementById("carSort").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { setPrefs({ carSort: b.dataset.by }); pageCars(); }));
 }
 
 const carFilters = {};
@@ -459,7 +469,7 @@ function pageLap(id) {
   const sameCombo = bestPerDriver(liveLaps().filter((x) => x.trackId === l.trackId && x.carId === l.carId));
   const lead = sameCombo[0]?.timeMs;
   $app.innerHTML = `
-    <a class="back" href="javascript:history.back()">← Back</a>
+    <a class="back" href="#/" id="backLink">← Back</a>
     <div class="card">
       <div class="eyebrow">${esc(driverName(l))}${l.guest ? " · guest" : ""}</div>
       <div class="time" style="font-size:40px;font-weight:800;margin:6px 0">${fmtTime(l.timeMs)}</div>
@@ -474,6 +484,9 @@ function pageLap(id) {
     <div class="list">${sameCombo.map((x, i) => lapRow(x, { pos: i + 1, gapTo: lead, showTrack: false, showCar: false })).join("")}</div>
     ${mine ? `<div class="spacer"></div><div class="btn-row"><a class="btn secondary" style="text-align:center" href="#/add?edit=${l.id}">Edit</a><button class="btn danger" id="del">Delete</button></div>` : ""}`;
   bindLapRows();
+  document.getElementById("backLink").addEventListener("click", (e) => {
+    if (history.length > 1) { e.preventDefault(); history.back(); }
+  });
   if (mine) document.getElementById("del").addEventListener("click", async () => {
     if (!confirm("Delete this lap?")) return;
     try {
@@ -507,7 +520,7 @@ function pageAdd(params) {
         <input id="guestName" placeholder="Guest's name" value="${esc(v.guestName)}" style="margin-top:8px;${guest ? "" : "display:none"}">
       </div>
       <div class="field"><label>Track</label><select id="track">${trackOptions(v.trackId)}</select></div>
-      <div class="field"><label>Car</label><select id="car">${carOptions(v.carId)}</select></div>
+      <div class="field"><div class="flex-between" style="margin-bottom:6px"><label style="margin:0">Car</label>${carSortSeg("carSort")}</div><select id="car">${carOptions(v.carId)}</select></div>
       <div class="field"><label>Lap time</label>
         <input id="time" class="time-input" inputmode="decimal" placeholder="1:23.456" value="${editing ? fmtTime(editing.timeMs) : ""}">
         <div class="hint" id="timeHint">Type 1:23.456, or just the digits 123456</div></div>
@@ -520,6 +533,12 @@ function pageAdd(params) {
     </form>`;
 
   const $ = (id) => document.getElementById(id);
+  $("carSort").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    setPrefs({ carSort: b.dataset.by });
+    const cur = $("car").value;
+    $("car").innerHTML = carOptions(cur);
+    $("carSort").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  }));
   const assists = () => Object.fromEntries(ASSISTS.map(([k]) => [k, $app.querySelector(`[data-a="${k}"]`).checked]));
   const showLvl = () => { $("lvl").innerHTML = assistChip(assists()); };
   showLvl();
@@ -570,7 +589,8 @@ function pageAdd(params) {
       saveCache();
       setPrefs({ trackId: data.trackId, carId: data.carId, assists: data.assists, guestName: guest ? data.guestName : prefs().guestName });
       toast(editing ? "Lap updated" : `Saved ${fmtTime(timeMs)}`);
-      location.hash = "#/lap/" + id;
+      if (editing) history.back();            // back to the lap you were editing
+      else location.replace("#/lap/" + id);   // replace the form, so Back returns to where you started
     } catch (err) {
       console.error(err);
       toast(err.code === "permission-denied" ? "Not allowed — check the security rules" : "Couldn't save: " + err.message, true);
