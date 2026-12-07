@@ -4,12 +4,12 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
   query, where, orderBy, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=7";
+import { firebaseConfig } from "./firebase-config.js?v=8";
 import {
   esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
   ASSISTS, assistLevel, assistChip, assistSummary, toast,
-} from "./util.js?v=7";
-import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=7";
+} from "./util.js?v=8";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=8";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -32,16 +32,16 @@ const S = {
 // ---------- data ----------
 async function loadStatic() {
   const [c, t] = await Promise.all([
-    fetch("data/cars.json?v=7").then((r) => r.json()),
-    fetch("data/tracks.json?v=7").then((r) => r.json()),
+    fetch("data/cars.json?v=8").then((r) => r.json()),
+    fetch("data/tracks.json?v=8").then((r) => r.json()),
   ]);
   S.cars = c.cars; S.classes = c.classes;
   S.cars.forEach((x) => (S.carById[x.id] = x));
   S.tracks = t.tracks;
   S.tracks.forEach((x) => (S.trackById[x.id] = x));
   // optional extras: photos/maps and real-world references
-  try { S.images = await fetch("data/images.json?v=7").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
-  try { S.refs = (await fetch("data/references.json?v=7").then((r) => r.json())).references || []; } catch { S.refs = []; }
+  try { S.images = await fetch("data/images.json?v=8").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
+  try { S.refs = (await fetch("data/references.json?v=8").then((r) => r.json())).references || []; } catch { S.refs = []; }
 }
 
 // ---------- art helpers ----------
@@ -216,14 +216,30 @@ function lapRow(l, { pos, gapTo, showTrack = true, showCar = true, clickable = t
   bits.push(fmtDate(l.date));
   const gap = gapTo != null && l.timeMs !== gapTo ? `<div><span class="gap-pill ${gapClass(l.timeMs - gapTo)}">${fmtGap(l.timeMs - gapTo)}</span></div>` : "";
   const posHtml = pos != null ? `<div class="pos ${pos === 1 ? "p1" : ""}">${pos}</div>` : `<div class="pos" style="width:6px"></div>`;
-  return `<div class="row ${clickable ? "clickable" : ""}" ${clickable ? `data-lap="${l.id}"` : ""}>
+  return `<div class="row has-mk ${clickable ? "clickable" : ""}" ${clickable ? `data-lap="${l.id}"` : ""}>
     ${posHtml}
+    ${makeBadge(car)}
     <div class="main">
       <div class="title">${esc(driverName(l))} ${l.guest ? '<span class="chip guest">Guest</span>' : ""} ${assistChip(l.assists)}</div>
       <div class="meta">${bits.join(" · ")}</div>
     </div>
     <div class="right"><div class="time">${fmtTime(l.timeMs)}</div>${gap}</div>
   </div>`;
+}
+
+// TV-timing-style make tag: 3-letter code on a colored chip (not a logo)
+const MAKES = {
+  "Abarth": ["ABA", "#c8102e"], "Alfa Romeo": ["ALF", "#8f1b1b"], "Audi": ["AUD", "#3a3f47"], "BMW": ["BMW", "#1c69d4"],
+  "Chevrolet": ["CHV", "#d1a12a"], "Ferrari": ["FER", "#d40000"], "Ford": ["FRD", "#1f4ea1"], "KTM": ["KTM", "#ff6a00"],
+  "Lamborghini": ["LAM", "#b8962e"], "Lotus": ["LOT", "#0f6b3a"], "Maserati": ["MAS", "#1d3f72"], "Mazda": ["MAZ", "#7a1f2b"],
+  "McLaren": ["MCL", "#ff8000"], "Mercedes-Benz": ["MER", "#00a19b"], "Nissan": ["NIS", "#c3002f"], "Pagani": ["PAG", "#5a5f69"],
+  "Porsche": ["POR", "#b12b28"], "Praga": ["PRA", "#e0b400"], "RUF": ["RUF", "#d6b300"], "Scuderia Glickenhaus": ["SCG", "#2e2e2e"],
+  "Shelby": ["SHE", "#2457a6"], "Tatuus": ["TAT", "#2c7be5"], "Toyota": ["TOY", "#eb0a1e"],
+};
+function makeBadge(car) {
+  const [code, color] = MAKES[car.make] || [car.make.slice(0, 3).toUpperCase(), "#3a414c"];
+  const dark = ["#d6b300", "#e0b400", "#f7d046", "#d1a12a", "#ff8000", "#ff6a00", "#b8962e"].includes(color);
+  return `<div class="mk" title="${esc(car.make)}" style="background:${color};color:${dark ? "#111" : "#fff"}">${code}</div>`;
 }
 
 function bindLapRows(root = $app) {
