@@ -4,12 +4,12 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
   query, where, orderBy, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=9";
+import { firebaseConfig } from "./firebase-config.js?v=10";
 import {
   esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
   ASSISTS, assistLevel, assistChip, assistSummary, toast,
-} from "./util.js?v=9";
-import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=9";
+} from "./util.js?v=10";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=10";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -32,16 +32,16 @@ const S = {
 // ---------- data ----------
 async function loadStatic() {
   const [c, t] = await Promise.all([
-    fetch("data/cars.json?v=9").then((r) => r.json()),
-    fetch("data/tracks.json?v=9").then((r) => r.json()),
+    fetch("data/cars.json?v=10").then((r) => r.json()),
+    fetch("data/tracks.json?v=10").then((r) => r.json()),
   ]);
   S.cars = c.cars; S.classes = c.classes;
   S.cars.forEach((x) => (S.carById[x.id] = x));
   S.tracks = t.tracks;
   S.tracks.forEach((x) => (S.trackById[x.id] = x));
   // optional extras: photos/maps and real-world references
-  try { S.images = await fetch("data/images.json?v=9").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
-  try { S.refs = (await fetch("data/references.json?v=9").then((r) => r.json())).references || []; } catch { S.refs = []; }
+  try { S.images = await fetch("data/images.json?v=10").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
+  try { S.refs = (await fetch("data/references.json?v=10").then((r) => r.json())).references || []; } catch { S.refs = []; }
 }
 
 // ---------- art helpers ----------
@@ -133,8 +133,9 @@ async function sync(showToast = false) {
       if (lap.updatedAt > S.lastSync) S.lastSync = lap.updatedAt;
       changed++;
     });
-    psnap.forEach((d) => (S.players[d.id] = { name: d.data().name || "Driver" }));
+    psnap.forEach((d) => (S.players[d.id] = { name: d.data().name || "Driver", color: d.data().color || "" }));
     saveCache();
+    renderUserBtn();
     if (showToast) toast(changed ? `Updated · ${changed} change${changed > 1 ? "s" : ""}` : "Up to date");
     render();
   } catch (e) {
@@ -150,6 +151,15 @@ async function sync(showToast = false) {
 const liveLaps = () => [...S.laps.values()].filter((l) => !l.deleted && S.carById[l.carId] && S.trackById[l.trackId]);
 
 function driverKey(l) { return l.guest ? "guest:" + (l.guestName || "Guest").toLowerCase() : l.driverUid; }
+const PLAYER_COLORS = ["#4da3ff", "#3ddc84", "#ff9f40", "#c084fc", "#ff5d73", "#ffd23f"];
+const GUEST_COLOR = "#9aa4b2";
+function playerColor(uid) {
+  if (!uid || !S.players[uid]) return GUEST_COLOR;
+  if (S.players[uid].color) return S.players[uid].color;
+  const i = playerUids().indexOf(uid);            // default: first player blue, second green
+  return PLAYER_COLORS[(i < 0 ? 0 : i) % PLAYER_COLORS.length];
+}
+function lapColor(l) { return l.guest ? GUEST_COLOR : playerColor(l.driverUid); }
 function driverName(l) { return l.guest ? (l.guestName || "Guest") : (S.players[l.driverUid]?.name || "Driver"); }
 function playerUids() { return Object.keys(S.players).sort((a, b) => (S.players[a].name || "").localeCompare(S.players[b].name || "")); }
 
@@ -218,7 +228,7 @@ function lapTable(laps, { ranked = false, gap = false, showTrack = true, showCar
     const car = S.carById[l.carId], tr = S.trackById[l.trackId], lvl = assistLevel(l.assists), d = l.timeMs - lead;
     return `<tr data-lap="${l.id}" class="${ranked && i === 0 ? "p1" : ""}">
       ${ranked ? `<td class="pos">${i + 1}</td>` : ""}
-      <td class="drv">${esc(driverName(l))}${l.guest ? ' <span class="muted">(guest)</span>' : ""}</td>
+      <td class="drv" style="color:${lapColor(l)}">${esc(driverName(l))}${l.guest ? ' <span class="muted">(guest)</span>' : ""}</td>
       <td class="r time">${fmtTime(l.timeMs)}</td>
       ${gap ? `<td class="r gap ${i === 0 ? "" : gapClass(d)}">${i === 0 ? "—" : fmtGap(d)}</td>` : ""}
       ${showCar ? `<td>${esc(car.name)}</td><td style="color:${CLASS_COLORS[car.class]}">${esc(car.class)}</td>` : ""}
@@ -289,8 +299,8 @@ function pageHome() {
     return { uid, name: S.players[uid]?.name || "Waiting for driver", lap };
   });
   const best = standings[0];
-  const sideHtml = (s) => `<div class="side ${best && s.lap && s.lap.id === best.id ? "lead" : ""}">
-      <div class="name">${esc(s.name)}</div>
+  const sideHtml = (s) => `<div class="side ${best && s.lap && s.lap.id === best.id ? "lead" : ""}" style="border-top:3px solid ${playerColor(s.uid)}">
+      <div class="name" style="color:${playerColor(s.uid)}">${esc(s.name)}</div>
       <div class="t">${s.lap ? fmtTime(s.lap.timeMs) : "—"}</div>
       ${s.lap && best && s.lap.id !== best.id ? `<span class="gap-pill gap-pos">${fmtGap(s.lap.timeMs - best.timeMs)}</span>` : s.lap ? `<span class="gap-pill gap-neg">Leading</span>` : `<span class="small">No lap yet</span>`}
     </div>`;
@@ -319,10 +329,10 @@ function pageHome() {
 
     <h2>Head to head</h2>
     <div class="card">
-      <div class="flex-between"><div><div class="small">${esc(a.name)}</div><div class="mono" style="font-size:28px;font-weight:800">${wa}</div></div>
+      <div class="flex-between"><div><div class="small" style="color:${playerColor(a.uid)};font-weight:700">${esc(a.name)}</div><div class="mono" style="font-size:28px;font-weight:800">${wa}</div></div>
       <div class="small" style="text-align:center">combos owned<br>${h2h.contested} contested</div>
-      <div class="right-align"><div class="small">${esc(b.name)}</div><div class="mono" style="font-size:28px;font-weight:800">${wb}</div></div></div>
-      <div class="h2h-bar"><span style="flex:${wa || 0.0001}"></span><span style="flex:${wb || 0.0001}"></span></div>
+      <div class="right-align"><div class="small" style="color:${playerColor(b.uid)};font-weight:700">${esc(b.name)}</div><div class="mono" style="font-size:28px;font-weight:800">${wb}</div></div></div>
+      <div class="h2h-bar"><span style="flex:${wa || 0.0001};background:${playerColor(a.uid)}"></span><span style="flex:${wb || 0.0001};background:${playerColor(b.uid)}"></span></div>
     </div>
 
     <div class="spacer"></div>
@@ -335,7 +345,7 @@ function pageHome() {
     <h2>Last week</h2>
     <div class="card">
       <div class="small">${esc(last.track.name)} · ${esc(last.car.name)}</div>
-      ${lastWinner ? `<div class="flex-between" style="margin-top:6px"><div style="font-weight:800;font-size:18px">🏆 ${esc(driverName(lastWinner))}</div><div class="time" style="font-size:18px;font-weight:700">${fmtTime(lastWinner.timeMs)}</div></div>`
+      ${lastWinner ? `<div class="flex-between" style="margin-top:6px"><div style="font-weight:800;font-size:18px">🏆 <span style="color:${lapColor(lastWinner)}">${esc(driverName(lastWinner))}</span></div><div class="time" style="font-size:18px;font-weight:700">${fmtTime(lastWinner.timeMs)}</div></div>`
         : `<div class="sub" style="margin-top:6px">Nobody set a time.</div>`}
     </div>
 
@@ -520,7 +530,7 @@ function pageLap(id) {
   $app.innerHTML = `
     <a class="back" href="#/" id="backLink">← Back</a>
     <div class="card">
-      <div class="eyebrow">${esc(driverName(l))}${l.guest ? " · guest" : ""}</div>
+      <div class="eyebrow" style="color:${lapColor(l)}">${esc(driverName(l))}${l.guest ? " · guest" : ""}</div>
       <div class="time" style="font-size:40px;font-weight:800;margin:6px 0">${fmtTime(l.timeMs)}</div>
       <div><a href="#/track/${t.id}" class="link">${esc(t.name)}</a></div>
       <div style="margin-top:4px"><a href="#/car/${car.id}">${esc(car.name)}</a> · <span style="color:${CLASS_COLORS[car.class]}">${esc(car.class)}</span></div>
@@ -659,7 +669,9 @@ function pageAccount() {
       <div class="small">Signed in as</div><div style="font-weight:700">${esc(S.user.email)}</div>
       <div class="spacer"></div>
       <div class="field"><label>Name shown on leaderboards</label><input id="nm" value="${esc(me?.name || "")}" maxlength="24"></div>
-      <div class="spacer"></div><button class="btn" id="saveName">Save name</button>
+      <div class="field" style="margin-top:14px"><label>Your color</label>
+        <div class="swatches">${PLAYER_COLORS.map((c) => `<button type="button" class="sw-c ${playerColor(S.user.uid) === c ? "on" : ""}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div></div>
+      <div class="spacer"></div><button class="btn" id="saveName">Save</button>
     </div>
     <div class="spacer"></div>
     <button class="btn secondary" id="csv">Export all laps (CSV)</button>
@@ -670,13 +682,17 @@ function pageAccount() {
     <p class="small" style="margin-top:20px">Tip: in Safari, tap Share → Add to Home Screen for an app icon.</p>`;
   document.getElementById("saveName").addEventListener("click", async () => {
     const name = document.getElementById("nm").value.trim().slice(0, 24);
+    const color = $app.querySelector(".sw-c.on")?.dataset.c || playerColor(S.user.uid);
     if (!name) return;
     try {
-      await setDoc(doc(db, "players", S.user.uid), { name }, { merge: true });
-      S.players[S.user.uid] = { name };
-      saveCache(); renderUserBtn(); toast("Name saved");
+      await setDoc(doc(db, "players", S.user.uid), { name, color }, { merge: true });
+      S.players[S.user.uid] = { name, color };
+      saveCache(); renderUserBtn(); toast("Saved");
     } catch (e) { toast("Couldn't save: " + e.message, true); }
   });
+  $app.querySelectorAll(".sw-c").forEach((b) => b.addEventListener("click", () => {
+    $app.querySelectorAll(".sw-c").forEach((x) => x.classList.toggle("on", x === b));
+  }));
   document.getElementById("csv").addEventListener("click", exportCsv);
   document.getElementById("out").addEventListener("click", () => signOut(auth));
 }
@@ -748,6 +764,7 @@ function renderUserBtn() {
   const b = document.getElementById("userBtn");
   const name = S.players[S.user?.uid]?.name || S.user?.displayName || "";
   b.textContent = name ? name[0].toUpperCase() : "?";
+  if (S.user) { b.style.color = "#0d0f12"; b.style.background = playerColor(S.user.uid); b.style.borderColor = "transparent"; }
   b.onclick = () => (location.hash = "#/account");
 }
 

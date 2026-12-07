@@ -11,7 +11,7 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if allowed();
       allow create, update: if allowed() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.keys().hasOnly(['name', 'color'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 24;
     }
     match /laps/{lapId} {
