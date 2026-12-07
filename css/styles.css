@@ -211,3 +211,22 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: v
 .row.has-mk { grid-template-columns: auto auto 1fr auto; gap: 10px; }
 .mk { font-family: var(--mono); font-weight: 800; font-size: 11px; letter-spacing: .04em; width: 40px; height: 24px; border-radius: 5px;
   display: grid; place-items: center; transform: skewX(-8deg); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+
+/* lap tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+table.laps { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.laps th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--panel-2); }
+table.laps td { padding: 11px 10px; border-top: 1px solid var(--line); white-space: nowrap; }
+table.laps tbody tr:first-child td { border-top: 0; }
+table.laps tr[data-lap] { cursor: pointer; }
+table.laps tr[data-lap]:active td { background: var(--panel-2); }
+table.laps .r { text-align: right; }
+table.laps .pos { font-family: var(--mono); font-weight: 800; color: var(--muted); width: 1%; }
+table.laps tr.p1 .pos, table.laps tr.p1 .time { color: var(--accent-2); }
+table.laps .drv { font-weight: 700; }
+table.laps .time { font-family: var(--mono); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+table.laps .gap { font-family: var(--mono); font-size: 13px; }
+table.laps .gap.gap-pos { color: var(--red); background: none; }
+table.laps .gap.gap-neg { color: var(--green); background: none; }
+.muted { color: var(--muted); font-weight: 400; }
+.lvl-pro { color: var(--green); } .lvl-some { color: var(--accent-2); } .lvl-full { color: var(--red); }
