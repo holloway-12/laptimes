@@ -200,3 +200,9 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: v
 .hero-art svg { width: 80%; height: 80%; }
 .hero-art img.photo { width: 100%; height: 100%; object-fit: cover; }
 .hero-art img.map { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+
+/* show the whole photo/map on car and track pages (no cropping) */
+.hero-art { height: auto; min-height: 120px; display: block; }
+.hero-art img.photo { width: 100%; height: auto; max-height: 280px; object-fit: contain; display: block; margin: 0 auto; }
+.hero-art img.map { width: 100%; height: auto; max-height: 260px; object-fit: contain; display: block; margin: 0 auto; }
+.hero-art svg { display: block; margin: 20px auto; width: 70%; height: auto; }
