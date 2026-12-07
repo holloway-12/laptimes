@@ -4,12 +4,12 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
   query, where, orderBy, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=11";
+import { firebaseConfig } from "./firebase-config.js?v=12";
 import {
   esc, fmtTime, fmtGap, gapClass, parseTime, todayStr, mondayOf, addDays, fmtDate, mulberry32,
   ASSISTS, assistLevel, assistChip, assistSummary, toast,
-} from "./util.js?v=11";
-import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=11";
+} from "./util.js?v=12";
+import { carSvg, trackBadge, CLASS_COLORS } from "./art.js?v=12";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -32,16 +32,16 @@ const S = {
 // ---------- data ----------
 async function loadStatic() {
   const [c, t] = await Promise.all([
-    fetch("data/cars.json?v=11").then((r) => r.json()),
-    fetch("data/tracks.json?v=11").then((r) => r.json()),
+    fetch("data/cars.json?v=12").then((r) => r.json()),
+    fetch("data/tracks.json?v=12").then((r) => r.json()),
   ]);
   S.cars = c.cars; S.classes = c.classes;
   S.cars.forEach((x) => (S.carById[x.id] = x));
   S.tracks = t.tracks;
   S.tracks.forEach((x) => (S.trackById[x.id] = x));
   // optional extras: photos/maps and real-world references
-  try { S.images = await fetch("data/images.json?v=11").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
-  try { S.refs = (await fetch("data/references.json?v=11").then((r) => r.json())).references || []; } catch { S.refs = []; }
+  try { S.images = await fetch("data/images.json?v=12").then((r) => r.json()); } catch { S.images = { cars: {}, tracks: {} }; }
+  try { S.refs = (await fetch("data/references.json?v=12").then((r) => r.json())).references || []; } catch { S.refs = []; }
 }
 
 // ---------- art helpers ----------
@@ -583,7 +583,7 @@ function pageAdd(params) {
       <div class="field"><label>Track</label><select id="track">${trackOptions(v.trackId)}</select></div>
       <div class="field"><div class="flex-between" style="margin-bottom:6px"><label style="margin:0">Car</label>${carSortSeg("carSort")}</div><select id="car">${carOptions(v.carId)}</select></div>
       <div class="field"><label>Lap time</label>
-        <input id="time" class="time-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="00:00.000" value="">
+        <div class="time-wrap"><input id="time" class="time-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value=""><div class="time-ghost" id="timeGhost" aria-hidden="true"></div></div>
         <div class="hint" id="timeHint">Just type the digits: 0058233 becomes 00:58.233</div></div>
       <div class="field"><label>Assists</label><div class="toggles">${ASSISTS.map(([k, label]) =>
         `<label class="toggle"><span>${label}</span><input type="checkbox" data-a="${k}" ${v.assists?.[k] ? "checked" : ""}><span class="sw"></span></label>`).join("")}</div>
@@ -614,9 +614,13 @@ function pageAdd(params) {
   let digits = "";
   const HINT = "Just type the digits: 0058233 becomes 00:58.233";
   const fmtDigits = (d) => [...d].map((c, i) => (i === 2 ? ":" : i === 4 ? "." : "") + c).join("");
+  const TEMPLATE = "00:00.000";
   const showTime = () => {
-    $("time").value = fmtDigits(digits);
-    const el = $("time"); el.setSelectionRange(el.value.length, el.value.length);
+    const typed = fmtDigits(digits), rest = TEMPLATE.slice(typed.length);
+    const el = $("time");
+    el.value = typed + rest;                         // full width keeps the caret lined up with the ghost text
+    $("timeGhost").innerHTML = `<span class="typed">${typed}</span><span class="rest">${rest}</span>`;
+    if (document.activeElement === el) el.setSelectionRange(typed.length, typed.length);
     if (!digits) return ($("timeHint").textContent = HINT);
     if (digits.length < 7) return ($("timeHint").textContent = `${7 - digits.length} more digit${digits.length === 6 ? "" : "s"}`);
     const sec = parseInt(digits.slice(2, 4), 10);
@@ -628,10 +632,15 @@ function pageAdd(params) {
   }
   showTime();
   $("time").addEventListener("beforeinput", (e) => {
-    if (e.inputType && e.inputType.startsWith("delete")) { e.preventDefault(); digits = digits.slice(0, -1); showTime(); }
+    e.preventDefault();
+    if (e.inputType && e.inputType.startsWith("delete")) digits = digits.slice(0, -1);
+    else if (e.data) digits = (digits + e.data.replace(/\D/g, "")).slice(0, 7);
+    showTime();
   });
-  $("time").addEventListener("input", () => { digits = $("time").value.replace(/\D/g, "").slice(0, 7); showTime(); });
-  $("time").addEventListener("focus", () => setTimeout(() => { const el = $("time"); el.setSelectionRange(el.value.length, el.value.length); }, 0));
+  $("time").addEventListener("input", showTime);   // fallback: undo anything that slipped past beforeinput
+  const caretToEnd = () => setTimeout(() => { const n = fmtDigits(digits).length; $("time").setSelectionRange(n, n); }, 0);
+  $("time").addEventListener("focus", caretToEnd);
+  $("time").addEventListener("click", caretToEnd);
 
   $("f").addEventListener("submit", async (e) => {
     e.preventDefault();

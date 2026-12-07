@@ -233,3 +233,11 @@ table.laps .gap.gap-neg { color: var(--green); background: none; }
 .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
 .sw-c { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
 .sw-c.on { border-color: #fff; box-shadow: 0 0 0 2px var(--bg) inset; }
+
+/* lap time box: typed digits white, the rest of 00:00.000 grey */
+.time-wrap { position: relative; }
+.time-wrap .time-input { color: transparent !important; caret-color: #fff; }
+.time-ghost { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font-family: var(--mono); font-size: 30px; font-weight: 700; letter-spacing: .04em; border: 1px solid transparent; }
+.time-ghost .typed { color: var(--text); }
+.time-ghost .rest { color: #4a525e; }
